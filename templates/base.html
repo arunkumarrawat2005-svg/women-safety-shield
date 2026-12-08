@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#7A1F2B">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -69,7 +69,7 @@
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
         <!-- 1. Home -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'home' %}">
+          <a class="nav-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
             <i class="bi bi-house-door me-1"></i>Home
           </a>
         </li>
@@ -77,14 +77,14 @@
         {% if not user.is_authenticated %}
         <!-- 2. How It Works -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'how_it_works' %}">
+          <a class="nav-link {% if request.resolver_match.url_name == 'how_it_works' %}active{% endif %}" href="{% url 'how_it_works' %}" {% if request.resolver_match.url_name == 'how_it_works' %}aria-current="page"{% endif %}>
             <i class="bi bi-compass me-1"></i>How It Works
           </a>
         </li>
 
         <!-- 3. Permissions -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'permission_model' %}">
+          <a class="nav-link {% if request.resolver_match.url_name == 'permission_model' %}active{% endif %}" href="{% url 'permission_model' %}" {% if request.resolver_match.url_name == 'permission_model' %}aria-current="page"{% endif %}>
             <i class="bi bi-shield-check me-1"></i>Permissions
           </a>
         </li>
@@ -92,28 +92,28 @@
 
         <!-- 3. AI Safe Routes & Map -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'safe_routes_compare' %}">
+          <a class="nav-link {% if 'safe-routes' in request.path or 'safety-map' in request.path %}active{% endif %}" href="{% url 'safe_routes_compare' %}" {% if 'safe-routes' in request.path or 'safety-map' in request.path %}aria-current="page"{% endif %}>
             <i class="bi bi-signpost-split me-1"></i>AI Safe Routes &amp; Map
           </a>
         </li>
 
         <!-- 4. Local Resident -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'resident_list' %}">
+          <a class="nav-link {% if 'local-residents' in request.path or 'guardians' in request.path %}active{% endif %}" href="{% url 'resident_list' %}" {% if 'local-residents' in request.path or 'guardians' in request.path %}aria-current="page"{% endif %}>
             <i class="bi bi-people me-1"></i>Local Resident
           </a>
         </li>
 
         <!-- 5. Organizations -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'org_list' %}">
+          <a class="nav-link {% if 'organization' in request.path %}active{% endif %}" href="{% url 'org_list' %}" {% if 'organization' in request.path %}aria-current="page"{% endif %}>
             <i class="bi bi-building me-1"></i>Organizations
           </a>
         </li>
 
         <!-- 6. Trusted Contacts -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'trusted_contacts' %}">
+          <a class="nav-link {% if 'trusted-contacts' in request.path %}active{% endif %}" href="{% url 'trusted_contacts' %}" {% if 'trusted-contacts' in request.path %}aria-current="page"{% endif %}>
             <i class="bi bi-person-heart me-1"></i>Trusted Contacts
           </a>
         </li>
@@ -121,7 +121,7 @@
         {% if user.is_staff or user.is_superuser or user.role == 'admin' %}
         <!-- 7. Admin -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'admin_dashboard' %}">
+          <a class="nav-link {% if 'admin-panel' in request.path %}active{% endif %}" href="{% url 'admin_dashboard' %}" {% if 'admin-panel' in request.path %}aria-current="page"{% endif %}>
             <i class="bi bi-shield-lock me-1"></i>Admin
           </a>
         </li>
@@ -172,27 +172,33 @@
         </li>
 
 
-        <!-- SOS Active Button -->
-        <li class="nav-item ms-lg-2 me-1 me-xl-2 mt-2 mt-lg-0">
-          <a class="btn-nav-sos" href="{% url 'sos' %}">
-            <i class="bi bi-broadcast"></i> SOS Active
+        <!-- One-Tap 112 + SOS Active Button -->
+        <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex align-items-center gap-2">
+          <a class="btn-nav-112" href="tel:112" title="Direct call National Emergency 112">
+            <i class="bi bi-telephone-fill" aria-hidden="true"></i> 112
+          </a>
+          <a class="btn-nav-sos" href="{% url 'sos' %}" {% if request.resolver_match.url_name == 'sos' %}aria-current="page"{% endif %}>
+            <i class="bi bi-broadcast" aria-hidden="true"></i> SOS Active
           </a>
         </li>
         {% else %}
         <!-- Unauthenticated links -->
         <li class="nav-item">
-          <a class="nav-link fw-semibold" href="{% url 'login' %}">
+          <a class="nav-link fw-semibold {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'login' %}" {% if request.resolver_match.url_name == 'login' %}aria-current="page"{% endif %}>
             <i class="bi bi-box-arrow-in-right me-1"></i>Log in
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link fw-semibold" href="{% url 'register' %}">
+          <a class="nav-link fw-semibold {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'register' %}" {% if request.resolver_match.url_name == 'register' %}aria-current="page"{% endif %}>
             <i class="bi bi-person-plus me-1"></i>Register
           </a>
         </li>
-        <li class="nav-item ms-lg-2 me-1 me-xl-2 mt-2 mt-lg-0">
-          <a class="btn-nav-sos" href="{% url 'sos' %}">
-            <i class="bi bi-broadcast"></i> SOS Active
+        <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex align-items-center gap-2">
+          <a class="btn-nav-112" href="tel:112" title="Direct call National Emergency 112">
+            <i class="bi bi-telephone-fill" aria-hidden="true"></i> 112
+          </a>
+          <a class="btn-nav-sos" href="{% url 'sos' %}" {% if request.resolver_match.url_name == 'sos' %}aria-current="page"{% endif %}>
+            <i class="bi bi-broadcast" aria-hidden="true"></i> SOS Active
           </a>
         </li>
         {% endif %}
@@ -312,40 +318,38 @@
 <!-- Native Mobile App Bottom Navigation Dock (Visible on Mobile/Phones) -->
 <nav class="mobile-app-bottom-nav d-md-none" aria-label="Mobile Application Navigation">
   <div class="mobile-nav-container">
-    <a href="{% url 'home' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'home' and not 'safe_routes' in request.path %}active{% endif %}">
-      <i class="bi bi-house-door-fill"></i>
+    <a href="{% url 'home' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'dashboard' %}active{% endif %}" {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+      <i class="bi bi-house-door-fill" aria-hidden="true"></i>
       <span>Home</span>
     </a>
-    <a href="{% url 'safe_routes_compare' %}" class="mobile-nav-item {% if 'safe_routes' in request.resolver_match.view_name or 'safe-routes' in request.path %}active{% endif %}">
-      <i class="bi bi-compass-fill"></i>
+    <a href="{% url 'safe_routes_compare' %}" class="mobile-nav-item {% if 'safe-routes' in request.path or 'safety-map' in request.path %}active{% endif %}" {% if 'safe-routes' in request.path or 'safety-map' in request.path %}aria-current="page"{% endif %}>
+      <i class="bi bi-compass-fill" aria-hidden="true"></i>
       <span>Routes</span>
     </a>
-    <a href="{% url 'home' %}#giantSosDial" onclick="triggerMobileSosNav(event)" class="mobile-nav-item mobile-nav-sos" aria-label="Trigger Emergency SOS">
+    <a href="{% url 'sos' %}" onclick="triggerMobileSosNav(event)" class="mobile-nav-item mobile-nav-sos {% if request.resolver_match.url_name == 'sos' %}active{% endif %}" aria-label="Trigger Emergency SOS">
       <div class="mobile-sos-circle">
-        <i class="bi bi-broadcast"></i>
+        <i class="bi bi-broadcast" aria-hidden="true"></i>
       </div>
       <span>SOS</span>
     </a>
-    <a href="{% url 'resident_list' %}" class="mobile-nav-item {% if 'resident' in request.path or 'guardian' in request.path %}active{% endif %}">
-      <i class="bi bi-shield-shaded"></i>
-      <span>Guardians</span>
+    <a href="{% url 'resident_list' %}" class="mobile-nav-item {% if 'local-residents' in request.path or 'guardians' in request.path %}active{% endif %}" {% if 'local-residents' in request.path or 'guardians' in request.path %}aria-current="page"{% endif %}>
+      <i class="bi bi-shield-shaded" aria-hidden="true"></i>
+      <span>Citizens</span>
     </a>
-    <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="mobile-nav-item {% if 'login' in request.path or 'dashboard' in request.path %}active{% endif %}">
-      <i class="bi bi-person-fill"></i>
-      <span>{% if user.is_authenticated %}Dashboard{% else %}Account{% endif %}</span>
+    <a href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}" class="mobile-nav-item {% if 'login' in request.path or 'profile' in request.path %}active{% endif %}" {% if 'login' in request.path or 'profile' in request.path %}aria-current="page"{% endif %}>
+      <i class="bi bi-person-fill" aria-hidden="true"></i>
+      <span>{% if user.is_authenticated %}Profile{% else %}Log in{% endif %}</span>
     </a>
   </div>
 </nav>
 
 <script>
 function triggerMobileSosNav(e) {
-  if (typeof openSosModal === 'function') {
+  const homeSosBtn = document.getElementById('sos') || document.getElementById('sosButton');
+  if (homeSosBtn) {
     e.preventDefault();
-    openSosModal('mobile_dock');
-    return false;
-  } else if (typeof enterSamePageEmergencyMode === 'function') {
-    e.preventDefault();
-    enterSamePageEmergencyMode();
+    homeSosBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    homeSosBtn.focus();
     return false;
   }
 }
@@ -365,28 +369,32 @@ function triggerMobileSosNav(e) {
       <div class="modal-header bg-danger text-white py-3">
         <h5 class="modal-title fw-800 d-flex align-items-center gap-2" id="citizenRescueModalLabel">
           <span class="spinner-grow spinner-grow-sm text-warning" role="status"></span>
-          <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> URGENT CITIZEN RESCUE ALERT
+          <i class="bi bi-exclamation-triangle-fill text-white me-1" aria-hidden="true"></i> URGENT CITIZEN RESCUE ALERT
         </h5>
       </div>
       <div class="modal-body p-4 text-center">
-        <div style="font-size:3.5rem;animation:pulse 1s infinite;"><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i></div>
-        <h4 class="fw-800 text-danger mt-2 mb-1">A Woman Needs Help Near You!</h4>
+        <div style="font-size:3.2rem;animation:pulse 1s infinite;"><i class="bi bi-exclamation-octagon-fill text-danger" aria-hidden="true"></i></div>
+        <h4 class="fw-800 text-danger mt-2 mb-1">Safety Shield SOS Nearby</h4>
         <div class="badge bg-danger-subtle text-danger px-3 py-2 fs-6 rounded-2 my-2" id="rescueDistanceBadge">
-          <i class="bi bi-geo-alt-fill me-1"></i> ~<span id="rescueDistanceText">10 m</span> away from your position
+          <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i> ~<span id="rescueDistanceText">10 m</span> away from your position
         </div>
-        <p class="text-dark fs-5 mt-2 mb-1">
+        <div class="my-2 p-2 rounded-3 bg-light border text-start small" id="rescueHazardBox">
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <span class="badge bg-dark text-white" id="rescueCategoryTag">Emergency SOS</span>
+            <span class="badge bg-warning text-dark" id="rescueHazardBadge">REVIEW HAZARD FIRST</span>
+          </div>
+          <div class="text-dark" id="rescueSafeGoal" style="line-height:1.45;">Review scene hazard details before stepping in. Your safety comes first.</div>
+        </div>
+        <p class="text-dark fs-6 mt-2 mb-1">
           Distress beacon from: <strong id="rescueVictimName">Citizen in Distress</strong>
-        </p>
-        <p class="text-muted small mb-3">
-          As a registered local resident &amp; guardian in this zone, you are requested to respond immediately.
         </p>
 
         <div class="d-grid gap-2 mt-3">
-          <a id="rescueAcceptBtn" href="#" class="btn btn-success btn-lg fw-bold shadow-sm py-3" style="font-size:1.1rem;">
-            <i class="bi bi-shield-fill-check me-2"></i><i class="bi bi-check-circle-fill text-success me-1"></i> Accept &amp; Respond to SOS
+          <a id="rescueTrackBtn" href="#" class="btn btn-success btn-lg fw-bold shadow-sm py-3 text-white" style="font-size:1.05rem;">
+            <i class="bi bi-shield-check me-2" aria-hidden="true"></i> Review Hazard &amp; Choose Safe Role
           </a>
-          <a id="rescueTrackBtn" href="#" class="btn btn-outline-danger fw-semibold py-2">
-            <i class="bi bi-compass me-1"></i><i class="bi bi-map-fill me-1"></i> View Live Incident Tracker
+          <a id="rescueAcceptBtn" href="#" class="btn btn-outline-danger fw-semibold py-2">
+            <i class="bi bi-broadcast me-1" aria-hidden="true"></i> Quick Accept &amp; Respond
           </a>
           <button type="button" class="btn btn-link text-muted btn-sm text-decoration-none mt-1" data-bs-dismiss="modal" id="rescueDismissBtn">
             Dismiss for now
@@ -432,12 +440,18 @@ function triggerMobileSosNav(e) {
 
     document.getElementById('rescueVictimName').textContent = alert.victim_name || 'Community Member';
     document.getElementById('rescueDistanceText').textContent = alert.distance_text || 'Nearby';
-    
+    const catEl = document.getElementById('rescueCategoryTag');
+    const hazEl = document.getElementById('rescueHazardBadge');
+    const goalEl = document.getElementById('rescueSafeGoal');
+    if (catEl) catEl.textContent = alert.triage_category || 'Emergency SOS';
+    if (hazEl) hazEl.textContent = alert.resident_badge || 'REVIEW HAZARD BEFORE RESPONDING';
+    if (goalEl) goalEl.textContent = alert.resident_safe_goal || 'Proceed safely only if there is no active attacker or hazard.';
+
     const acceptBtn = document.getElementById('rescueAcceptBtn');
     acceptBtn.href = alert.accept_url || `/emergency/${alert.id}/accept/`;
     
     const trackBtn = document.getElementById('rescueTrackBtn');
-    trackBtn.href = alert.track_url || `/emergency/${alert.id}/track/`;
+    trackBtn.href = (alert.track_url || `/emergency/${alert.id}/track/`) + '#residentChoiceSection';
 
     const dismissBtn = document.getElementById('rescueDismissBtn');
     dismissBtn.onclick = function() {

@@ -118,6 +118,32 @@
         </div>
     </div>
 
+    <!-- 4-Step Incident Lifecycle Progress Stepper -->
+    <div class="triage-card-shell p-3 mb-3">
+      <div class="row g-2 text-center small fw-semibold">
+        <div class="col-6 col-md-3">
+          <div class="p-2 rounded-3 bg-success-subtle text-success border border-success-subtle">
+            <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>1. SOS Active
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="p-2 rounded-3 bg-success-subtle text-success border border-success-subtle">
+            <i class="bi bi-cpu-fill me-1" aria-hidden="true"></i>2. System 1 Routed
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="p-2 rounded-3 {% if emergency.status == 'ACCEPTED' or emergency.status == 'HELP_REACHED' or emergency.status == 'CLOSED' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-warning-subtle text-dark border border-warning-subtle{% endif %}">
+            <i class="bi bi-shield-fill-check me-1" aria-hidden="true"></i>3. {% if emergency.status == 'ACTIVE' %}Dispatching Helper{% else %}Responder En Route{% endif %}
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="p-2 rounded-3 {% if emergency.status == 'CLOSED' or emergency.status == 'HELP_REACHED' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-light text-muted border{% endif %}">
+            <i class="bi bi-flag-fill me-1" aria-hidden="true"></i>4. {% if emergency.status == 'CLOSED' %}Marked Safe{% else %}Arrival &amp; Relief{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- System 1 (Jev) & System 2 (Gemini 4) AI Triage & Multi-Department Routing Banner -->
     <div class="triage-card-shell p-3 p-md-4 mb-3">
       <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
@@ -152,6 +178,23 @@
         <span class="text-muted">&bull; Caller reported: &ldquo;{{ emergency.caller_original_text }}&rdquo;</span>
         {% endif %}
       </p>
+
+      {% if is_victim and emergency.status != 'CLOSED' %}
+      <div class="p-3 rounded-3 border small mt-2" style="background:#f5fbf8;border-color:#bce3cf !important;">
+        <div class="fw-bold text-success mb-1"><i class="bi bi-heart-pulse-fill me-1" aria-hidden="true"></i>Calm Action Steps While Help Is Coming:</div>
+        {% if emergency.triage_category == 'MEDICAL_HEALTH' %}
+        <div class="text-dark">Stay seated or lying comfortably. Unlock your nearest entry door if safely reachable and keep your phone speaker on for Ambulance 108 / responders.</div>
+        {% elif emergency.triage_category == 'FIRE_HAZARD' %}
+        <div class="text-dark">Stay low below smoke, do not use elevators, move away from gas/flames toward open air, and alert neighbors if safe while Fire Rescue 101 arrives.</div>
+        {% elif emergency.triage_category == 'ROAD_ACCIDENT' %}
+        <div class="text-dark">If safe to move, step off the active road lane and turn on hazard lights. Ambulance 108 and Police 112 have your live coordinates.</div>
+        {% elif emergency.triage_category == 'DOMESTIC_ABUSE' %}
+        <div class="text-dark">Move toward a room with an exit or step outside toward public visibility or a Safe Haven if possible. Call Women Helpline 181 or Police 112 directly if you can speak safely.</div>
+        {% else %}
+        <div class="text-dark">Move toward a well-lit public space, shop, or verified Campus Safe Haven if possible. Keep your screen awake so live GPS guides Police 112 and nearby helpers.</div>
+        {% endif %}
+      </div>
+      {% endif %}
 
       {% if system2_brief %}
       <div class="p-3 rounded-3 bg-light border small mb-0">
@@ -309,7 +352,7 @@
                     {% if masked_responder %}
                         <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-3">
                             <div class="avatar-circle bg-primary text-white" style="width:48px;height:48px;font-size:1.25rem;">
-                                <i class="bi bi-shield-fill-check text-primary me-1"></i>
+                                <i class="bi bi-shield-fill-check text-white" aria-hidden="true"></i>
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="fw-700 mb-0 text-dark">{{ masked_responder.name }}</h6>
@@ -414,7 +457,7 @@
 <div id="arrivalGuidanceOverlay" class="{% if is_responder and dispatch_record.is_arrival_detected %}d-flex{% endif %}">
     <div class="guidance-modal-card">
         <div class="guidance-header text-center">
-            <div class="fs-1 mb-1"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i></div>
+            <div class="fs-1 mb-1"><i class="bi bi-exclamation-triangle-fill text-white" aria-hidden="true"></i></div>
             <h4 class="fw-900 mb-1">YOU HAVE ARRIVED AT THE SCENE</h4>
             <p class="mb-0 opacity-90 small">Official Platform Arrival Timestamp Logged: <strong>{% now "H:i:s" %}</strong> (Record #IR-{{ dispatch_record.id|default:emergency.id }})</p>
         </div>
@@ -451,7 +494,7 @@
                     <i class="bi bi-shield-fill me-1"></i>112 ERSS
                 </a>
                 <button type="button" class="btn btn-success flex-fill py-2 fw-700" onclick="acknowledgeGuidance()">
-                    <i class="bi bi-check-circle-fill text-success me-1"></i> I Am On-Scene &amp; Standing By
+                    <i class="bi bi-check-circle-fill text-white me-1" aria-hidden="true"></i> I Am On-Scene &amp; Standing By
                 </button>
             </div>
         </div>
@@ -563,7 +606,7 @@ function initTrackingMap() {
     if (window.GoogleMapsShield) {
         window.GoogleMapsShield.attachNearbyUsersLayer(trackingMap, emergencyLat, emergencyLng, {
             radiusKm: 3.0,
-            victimLabel: "<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> Incident Scene Location"
+            victimLabel: '<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> Incident Scene Location'
         });
     }
 

@@ -2,7 +2,7 @@
 {% block title %}Active Emergencies{% endblock %}
 {% block content %}
 <div class="container my-4">
-    <div class="page-header"><h4 class="fw-800 mb-1"><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i> Active Emergencies Near You</h4><p class="mb-0 opacity-75">Respond to help women in need</p></div>
+    <div class="page-header"><h4 class="fw-800 mb-1"><i class="bi bi-exclamation-octagon-fill text-danger me-1" aria-hidden="true"></i> Active Emergencies Near You</h4><p class="mb-0 opacity-75">Review hazard disclosure and respond safely within your 3 km zone</p></div>
     {% if emergencies %}
     <div class="row g-3">
         {% for emergency in emergencies %}
@@ -18,7 +18,7 @@
                     <p class="text-muted small mb-3"><i class="bi bi-stopwatch me-1"></i> {{ emergency.created_at|date:"H:i:s" }}</p>
                     <div class="d-flex gap-2">
                         {% if emergency.status == 'ACTIVE' %}
-                        <a href="{% url 'accept_emergency' emergency.id %}" class="btn btn-success btn-sm flex-fill"><i class="bi bi-check-circle-fill text-success me-1"></i> Accept & Respond</a>
+                        <a href="{% url 'emergency_track' emergency.id %}#residentChoiceSection" class="btn btn-success btn-sm flex-fill"><i class="bi bi-shield-check text-white me-1" aria-hidden="true"></i> Review Hazard &amp; Respond</a>
                         {% endif %}
                         <a href="{% url 'emergency_track' emergency.id %}" class="btn btn-outline-primary btn-sm flex-fill"><i class="bi bi-map-fill me-1"></i> Track</a>
                     </div>

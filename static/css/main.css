@@ -71,6 +71,8 @@
    --------------------------------------------------------- */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+  scroll-padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
   -webkit-text-size-adjust: 100%;
 }
 
@@ -78,11 +80,12 @@ html {
   box-sizing: border-box;
 }
 
-html, body {
-  overflow-x: hidden !important;
-  width: 100% !important;
+body {
+  overflow-x: clip;
+  width: 100%;
   margin: 0;
   padding: 0;
+  overflow-wrap: break-word;
 }
 
 body {
@@ -96,20 +99,26 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* True Full-Width Fluid Container (No Side Margins, Smooth Responsive Padding) */
+/* Keep .container comfortably centered while .container-fluid stays full width */
 .container,
 .container-sm,
 .container-md,
 .container-lg,
 .container-xl,
-.container-xxl,
+.container-xxl {
+  max-width: min(1320px, 100%);
+  width: 100%;
+  padding-left: clamp(1rem, 2vw, 2rem);
+  padding-right: clamp(1rem, 2vw, 2rem);
+  margin-inline: auto;
+}
+
 .container-fluid {
   max-width: 100% !important;
   width: 100% !important;
   padding-left: clamp(1rem, 2vw, 2.25rem) !important;
   padding-right: clamp(1rem, 2vw, 2.25rem) !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  margin-inline: auto;
 }
 
 /* ---------------------------------------------------------
@@ -240,10 +249,44 @@ a:hover {
   background: var(--crimson-soft);
 }
 
-.navbar .nav-link.active {
+.navbar .nav-link.active,
+.navbar .nav-link[aria-current="page"] {
   color: var(--crimson) !important;
   background: var(--crimson-soft);
   font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--crimson);
+}
+
+.btn-nav-112 {
+  background: #ffffff;
+  color: var(--crimson) !important;
+  border: 1.5px solid var(--crimson-border);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  padding: 0.42rem 0.78rem !important;
+  font-size: 0.82rem !important;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  font-variant-numeric: tabular-nums;
+  transition: all 0.18s ease;
+}
+
+.btn-nav-112:hover {
+  background: var(--crimson-soft);
+  border-color: var(--crimson);
+  color: var(--crimson-dark) !important;
+}
+
+/* Accessible touch target sizing for coarse pointers */
+@media (pointer: coarse) {
+  :where(button, .btn, nav a, select, input:not([type="checkbox"], [type="radio"])) {
+    min-block-size: 44px;
+  }
 }
 
 /* SOS Active Navbar Pill */
@@ -2158,9 +2201,9 @@ footer a:hover {
 }
 
 /* 2. Global Mobile Touch & Viewport Protection */
-html, body {
-  overflow-x: hidden;
-  max-width: 100vw;
+body {
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-tap-highlight-color: transparent;
 }
 

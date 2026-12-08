@@ -1298,7 +1298,7 @@ function openSosModal(source = 'button') {
             playBeep(900 + (3 - countdownSeconds) * 150, 0.18);
         } else {
             clearInterval(countdownTimer);
-            countDisplay.textContent = "<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>";
+            countDisplay.innerHTML = '<i class="bi bi-exclamation-triangle-fill text-white me-1" aria-hidden="true"></i>';
             playBeep(1400, 0.4);
             document.getElementById('sosDirectForm').submit();
         }
@@ -1351,7 +1351,7 @@ function showDownloadToast() {
             </div>
             <div>
                 <strong class="d-block text-white" style="font-size:0.9rem;">Starting Download: Safety Shield</strong>
-                <small class="text-white-50" style="font-size:0.75rem;">women-safety-shield-v2.4.apk &bull; Open file once downloaded to install.</small>
+                <small class="text-white-50" style="font-size:0.75rem;">safety-shield.apk &bull; Open file once downloaded to install.</small>
             </div>
             <button type="button" class="btn-close btn-close-white ms-auto" onclick="this.parentElement.remove()"></button>
         `;

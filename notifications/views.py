@@ -76,6 +76,7 @@ def poll_active_alerts(request):
         if is_notified or (dist is not None and dist <= 3.0):
             dist_text = f"{int(dist * 1000)} m" if (dist is not None and dist < 1) else (f"{dist:.1f} km" if dist is not None else "Nearby")
             victim_name = em.victim.full_name or em.victim.username
+            triage = em.triage_payload or {}
             active_alert = {
                 'id': em.id,
                 'victim_name': victim_name,
@@ -84,6 +85,10 @@ def poll_active_alerts(request):
                 'distance_km': round(dist, 2) if dist is not None else None,
                 'created_at': em.created_at.strftime('%H:%M:%S'),
                 'description': em.description or 'Immediate citizen intervention required',
+                'triage_category': triage.get('category_label') or em.get_emergency_type_display(),
+                'resident_risk_tier': triage.get('resident_risk_tier') or 'UNKNOWN_ CAUTION',
+                'resident_badge': triage.get('resident_badge') or 'REVIEW HAZARD BEFORE RESPONDING',
+                'resident_safe_goal': triage.get('resident_safe_goal') or 'Stay cautious. Open Incident Tracker to review hazard details and select a safe support role or decline.',
                 'track_url': f"/emergency/{em.id}/track/",
                 'accept_url': f"/emergency/{em.id}/accept/",
             }
