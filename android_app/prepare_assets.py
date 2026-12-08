@@ -71,20 +71,26 @@ pages = [
     ('/accounts/register/', 'register.html'),
     ('/safe-routes/compare/', 'safe_routes_compare.html'),
     ('/local-residents/list/', 'guardians_list.html'),
+    ('/organization/', 'organization_list.html'),
+    ('/privacy/', 'privacy.html'),
 ]
 
 native_bridge_hook = """
 <script>
   window.IS_NATIVE_ANDROID_APP = true;
-  window.DEFAULT_API_HOST = "http://192.168.4.31:8000";
+  window.DEFAULT_API_HOST = "https://women-safety-shield.onrender.com";
 
   // Native shake trigger listener from HardwareShakeDetector
   window.onNativeShakeDetected = function() {
-    console.log("Hardware shake received in webview!");
-    if (typeof openSosModal === 'function') {
-      openSosModal('shake');
-    } else if (typeof enterSamePageEmergencyMode === 'function') {
-      enterSamePageEmergencyMode();
+    console.log("Hardware shake received in Safety Shield WebView!");
+    if (typeof triggerSOS === 'function') {
+      triggerSOS('shake');
+      return;
+    }
+    var sosEl = document.getElementById('sos') || document.getElementById('sosButton');
+    if (sosEl) {
+      sosEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      sosEl.focus();
     }
   };
 
@@ -198,6 +204,9 @@ def transform_html(html):
     html = re.sub(r'href="/local-residents/"(?=[\s>])', 'href="guardians_list.html"', html)
     html = re.sub(r'href="/guardians/list/"(?=[\s>])', 'href="guardians_list.html"', html)
     html = re.sub(r'href="/guardians/"(?=[\s>])', 'href="guardians_list.html"', html)
+    html = re.sub(r'href="/organization/"(?=[\s>])', 'href="organization_list.html"', html)
+    html = re.sub(r'href="/organizations/"(?=[\s>])', 'href="organization_list.html"', html)
+    html = re.sub(r'href="/privacy/"(?=[\s>])', 'href="privacy.html"', html)
 
     # 5. Inject native bridge hook
     html = html.replace('</head>', native_bridge_hook + '\n</head>')

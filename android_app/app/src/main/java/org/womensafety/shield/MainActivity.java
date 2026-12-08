@@ -29,10 +29,10 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private static final String PREFS_NAME = "WomenSafetyShieldPrefs_v3";
+    private static final String PREFS_NAME = "SafetyShieldPrefs_v4";
     private static final String PREF_SERVER_URL = "server_url";
     public static final String DEFAULT_URL = "file:///android_asset/www/index.html";
-    private static final String LAN_SERVER_URL = "http://192.168.4.31:8000/";
+    private static final String LIVE_SERVER_URL = "https://women-safety-shield.onrender.com/";
     private static final int PERMISSION_REQUEST_CODE = 1001;
     private static final int FILE_CHOOSER_REQUEST_CODE = 1002;
 
@@ -74,18 +74,18 @@ public class MainActivity extends Activity {
         @Override
         public void run() {
             try {
-                java.net.URL url = new java.net.URL(LAN_SERVER_URL);
+                java.net.URL url = new java.net.URL(LIVE_SERVER_URL);
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(800);
-                conn.setReadTimeout(800);
-                conn.setRequestMethod("HEAD");
+                conn.setConnectTimeout(3500);
+                conn.setReadTimeout(3500);
+                conn.setRequestMethod("GET");
                 int code = conn.getResponseCode();
                 if (code >= 200 && code < 400) {
-                    activity.runOnUiThread(new LanProbeRunner(activity, LAN_SERVER_URL));
+                    activity.runOnUiThread(new LanProbeRunner(activity, LIVE_SERVER_URL));
                 }
                 conn.disconnect();
             } catch (Exception ignored) {
-                // Local server not reachable on current network; remain on bundled offline assets
+                // Offline or unreachable: remain seamlessly on bundled Safety Shield offline assets
             }
         }
     }
@@ -220,7 +220,10 @@ public class MainActivity extends Activity {
 
         @Override
         public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
-            view.loadUrl(DEFAULT_URL);
+            if (failingUrl != null && !failingUrl.startsWith("file://")) {
+                Toast.makeText(activity, "Offline mode — loaded bundled Safety Shield app", Toast.LENGTH_SHORT).show();
+                view.loadUrl(DEFAULT_URL);
+            }
         }
     }
 
@@ -291,8 +294,8 @@ public class MainActivity extends Activity {
 
     public void showServerConfigDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Server Connection Settings");
-        builder.setMessage("Enter the URL of your Women Safety Shield platform:");
+        builder.setTitle("Safety Shield Server Settings");
+        builder.setMessage("Enter the URL of your Safety Shield backend (defaults to cloud or offline mode):");
 
         final EditText input = new EditText(this);
         input.setSingleLine(true);
@@ -353,8 +356,8 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
-        settings.setSupportZoom(false);
-        settings.setBuiltInZoomControls(false);
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
@@ -362,7 +365,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " WomenSafetyShieldAPK/3.2.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " SafetyShieldAPK/4.0.0");
 
         webView.addJavascriptInterface(new AndroidBridge(this, sirenPlayer), "AndroidBridge");
         webView.setWebChromeClient(new ChromeClientImpl(this));
@@ -379,11 +382,14 @@ public class MainActivity extends Activity {
     }
 
     public void handlePanicShake() {
-        Toast.makeText(this, "🚨 PANIC SHAKE DETECTED! Triggering Distress Broadcast...", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "🚨 PANIC SHAKE DETECTED! Triggering Safety Shield SOS...", Toast.LENGTH_LONG).show();
         if (webView != null) {
-            String script = "if (typeof openSosModal === 'function') { openSosModal('shake'); } " +
-                    "else if (typeof enterSamePageEmergencyMode === 'function') { enterSamePageEmergencyMode(); } " +
-                    "if (typeof window.onNativeShakeDetected === 'function') { window.onNativeShakeDetected(); }";
+            String script = "(function(){" +
+                    "if (typeof window.onNativeShakeDetected === 'function') { window.onNativeShakeDetected(); return; }" +
+                    "if (typeof triggerSOS === 'function') { triggerSOS('shake'); return; }" +
+                    "var b = document.getElementById('sos') || document.getElementById('sosButton');" +
+                    "if (b) { b.scrollIntoView({behavior:'smooth',block:'center'}); b.focus(); }" +
+                    "})();";
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 webView.evaluateJavascript(script, null);
             } else {
@@ -469,7 +475,7 @@ public class MainActivity extends Activity {
         if (backPressedTime + 2000 > System.currentTimeMillis()) {
             super.onBackPressed();
         } else {
-            Toast.makeText(this, "Press back again to exit Women Safety Shield", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Press back again to exit Safety Shield", Toast.LENGTH_SHORT).show();
             backPressedTime = System.currentTimeMillis();
         }
     }

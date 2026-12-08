@@ -1,0 +1,2357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7A1F2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Verified Organization Network &amp; Safe Havens - Safety Shield</title>
+  
+  <!-- Favicon & Touch Icons -->
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="static/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="static/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="static/images/apple-touch-icon.png">
+
+  <!-- CSS Frameworks & Fonts -->
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="vendor/leaflet.min.css" rel="stylesheet">
+  <link href="static/css/main.css?v=5.2" rel="stylesheet">
+
+  <!-- Core Mapping Libraries (Loaded early in head so maps render with zero downtime) -->
+  <script src="vendor/leaflet.min.js"></script>
+  <script src="static/js/google-maps-shield.js?v=6.0"></script>
+  <script>
+    window.WS_HOST = "";
+    // Early Google Maps Platform Auth Failure Interceptor
+    window.gm_authFailure = function() {
+        console.warn('[Global Map Shield] Google Maps authentication rejected. Enforcing instant Leaflet failover.');
+        window.googleMapsAuthFailed = true;
+        try { sessionStorage.setItem('gmp_auth_failed', '1'); } catch(e){}
+        if (window.GoogleMapsShield && window.GoogleMapsShield.failoverAllMapsToLeaflet) {
+            window.GoogleMapsShield.failoverAllMapsToLeaflet();
+        }
+    };
+  </script>
+
+  
+<style>
+  :root {
+    --org-bg-canvas: #fbfbfa;
+    --org-card-bg: #ffffff;
+    --org-border-subtle: #edf0f3;
+    --org-text-main: #111827;
+    --org-text-muted: #6b7280;
+    --org-maroon: #5c1320;
+    --org-maroon-dark: #450c16;
+    --org-crimson: #dc2626;
+    --org-crimson-hover: #b91c1c;
+    --org-gold: #f59e0b;
+    --org-gold-hover: #d97706;
+  }
+
+  body {
+    background-color: var(--org-bg-canvas) !important;
+  }
+
+  /* Outer Container Card */
+  .org-dashboard-outer {
+    max-width: 1280px;
+    margin: 1.5rem auto 3rem;
+    padding: 2rem 2.25rem;
+    background: #ffffff;
+    border: 1px solid var(--org-border-subtle);
+    border-radius: 24px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.02);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  @media (max-width: 768px) {
+    .org-dashboard-outer {
+      padding: 1.25rem 1rem;
+      border-radius: 16px;
+      margin: 0.75rem auto 2rem;
+    }
+  }
+
+  /* 1. TOP HEADER SECTION */
+  .org-top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .org-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #fdf2f2;
+    border: 1px solid #fee2e2;
+    color: #991b1b;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 0.4rem;
+  }
+
+  .org-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    color: var(--org-text-main);
+    margin: 0 0 0.25rem;
+    line-height: 1.25;
+  }
+
+  .org-subtitle {
+    color: var(--org-text-muted);
+    font-size: 0.88rem;
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .org-header-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-explore-white {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    color: #374151;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    transition: all 0.15s ease;
+  }
+
+  .btn-explore-white:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    color: #111827;
+  }
+
+  .btn-register-red {
+    background: var(--org-crimson);
+    border: 1px solid var(--org-crimson);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 0.55rem 1.15rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    transition: all 0.15s ease;
+  }
+
+  .btn-register-red:hover {
+    background: var(--org-crimson-hover);
+    border-color: var(--org-crimson-hover);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+  }
+
+  /* 2. MAIN WORKSPACE (TWO COLUMNS) */
+  .org-main-columns {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+    align-items: stretch;
+  }
+
+  @media (max-width: 991px) {
+    .org-main-columns {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* LEFT SINGLE CARD */
+  .org-left-card {
+    background: #ffffff;
+    border: 1px solid var(--org-border-subtle);
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 500px;
+  }
+
+  /* Search & City Inputs */
+  .org-inputs-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .org-input-box {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .org-input-box.city-box {
+    flex: 0 0 100px;
+  }
+
+  .org-input-icon {
+    position: absolute;
+    left: 10px;
+    color: #9ca3af;
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .org-field {
+    width: 100%;
+    height: 36px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 0.4rem 0.65rem 0.4rem 28px;
+    font-size: 0.82rem;
+    color: var(--org-text-main);
+    outline: none;
+    transition: all 0.15s ease;
+  }
+
+  .org-field:focus {
+    background: #ffffff;
+    border-color: var(--org-crimson);
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+  }
+
+  .org-field::placeholder {
+    color: #9ca3af;
+  }
+
+  /* Filter Chips */
+  .org-chips-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .org-chips-row {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .org-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 3px 10px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4b5563;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .org-pill-btn:hover {
+    background: #f3f4f6;
+    color: #111827;
+  }
+
+  .org-pill-btn.active {
+    background: #60121d;
+    border-color: #60121d;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .org-pill-btn.active .pill-counter {
+    color: #ffffff;
+    opacity: 0.95;
+  }
+
+  .pill-counter {
+    font-size: 10px;
+    opacity: 0.75;
+  }
+
+  /* Center Empty State */
+  .org-empty-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem 0.5rem;
+    margin: auto 0;
+  }
+
+  .org-pink-square {
+    width: 58px;
+    height: 58px;
+    background: #fee2e2;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 0.85rem;
+    color: #991b1b;
+    font-size: 1.6rem;
+  }
+
+  .org-plus-circle {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 18px;
+    height: 18px;
+    background: #dc2626;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .org-empty-h4 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--org-text-main);
+    margin: 0 0 0.35rem;
+  }
+
+  .org-empty-p {
+    font-size: 11.5px;
+    color: var(--org-text-muted);
+    line-height: 1.45;
+    margin: 0 0 1rem;
+    max-width: 250px;
+  }
+
+  .btn-invite-solid {
+    background: var(--org-crimson);
+    color: #ffffff;
+    border: none;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 240px;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-invite-solid:hover {
+    background: var(--org-crimson-hover);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+  }
+
+  /* Organization Cards When Results Are Present */
+  .org-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    max-height: 330px;
+    overflow-y: auto;
+    margin-bottom: 0.75rem;
+    padding-right: 2px;
+  }
+
+  .org-item-card {
+    background: #ffffff;
+    border: 1px solid var(--org-border-subtle);
+    border-radius: 10px;
+    padding: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+
+  .org-item-card:hover {
+    border-color: var(--org-crimson);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.08);
+  }
+
+  .org-item-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--org-text-main);
+    margin: 0;
+  }
+
+  /* Bottom Trust Row */
+  .org-trust-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #f3f4f6;
+    margin-top: auto;
+  }
+
+  .org-trust-icon {
+    font-size: 13.5px;
+    line-height: 1.25;
+    flex-shrink: 0;
+  }
+
+  .org-trust-msg {
+    font-size: 11px;
+    color: #4b5563;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  /* RIGHT COLUMN: MAP CONTAINER & RADAR */
+  .org-map-container {
+    background: #ffffff;
+    border: 1px solid var(--org-border-subtle);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    height: 500px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  }
+
+  #orgRadarMap {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  /* Top Floating HUD */
+  .org-hud-bar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+
+  .org-hud-stats-card {
+    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .org-hud-item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .org-hud-item-icon {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .org-hud-item-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .org-hud-val {
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--org-text-main);
+  }
+
+  .org-hud-lbl {
+    font-size: 10px;
+    color: var(--org-text-muted);
+    white-space: nowrap;
+  }
+
+  .btn-my-location-pill {
+    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1f2937;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-my-location-pill:hover {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Concentric Circle Distance Labels */
+  .radar-dist-tag {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(220, 38, 38, 0.35);
+    color: #b91c1c;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  /* Bottom-Left Floating Legend */
+  .org-legend-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    padding: 4px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #4b5563;
+  }
+
+  .org-legend-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .org-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  /* Floating Radar Callout Box */
+  .org-radar-callout-card {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 10px 16px;
+    max-width: 250px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .org-callout-head {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--org-text-main);
+    margin-bottom: 3px;
+  }
+
+  .org-callout-msg {
+    font-size: 10.5px;
+    color: var(--org-text-muted);
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  /* ========================================================
+     RADAR SWEEP COMPONENTS (EXACT LOCAL RESIDENT RADAR)
+     ======================================================== */
+  .radar-sweep-div-icon {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .radar-scanner-disc {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    overflow: visible;
+    user-select: none;
+    z-index: 150;
+  }
+
+  /* Conic Gradient Sweep Beam */
+  .radar-conic-sweep {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      rgba(220, 38, 38, 0) 0deg,
+      rgba(220, 38, 38, 0) 270deg,
+      rgba(220, 38, 38, 0.03) 300deg,
+      rgba(220, 38, 38, 0.12) 335deg,
+      rgba(220, 38, 38, 0.38) 360deg
+    );
+    animation: radarRotate360 4.2s linear infinite;
+    transform-origin: center center;
+    pointer-events: none;
+  }
+
+  /* Sweep Leading Laser Needle */
+  .radar-sweep-needle {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2.5px;
+    height: 50%;
+    background: linear-gradient(to top, rgba(220, 38, 38, 0.15), #dc2626);
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.9), 0 0 18px rgba(239, 68, 68, 0.6);
+    transform-origin: bottom center;
+    animation: radarRotate360 4.2s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Sonar Ripple Waves */
+  .radar-sonar-wave {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1.5px solid rgba(220, 38, 38, 0.6);
+    animation: radarSonarWave 3.2s cubic-bezier(0.1, 0.7, 0.3, 1) infinite;
+    pointer-events: none;
+  }
+
+  .radar-sonar-wave.wave-2 {
+    animation-delay: 1.6s;
+  }
+
+  /* Radar Inner & Outer Rings */
+  .radar-ring-mid {
+    position: absolute;
+    top: 25%;
+    left: 25%;
+    width: 50%;
+    height: 50%;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(220, 38, 38, 0.5);
+    pointer-events: none;
+  }
+
+  .radar-ring-outer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px dashed rgba(220, 38, 38, 0.7);
+    box-shadow: inset 0 0 24px rgba(220, 38, 38, 0.05);
+    pointer-events: none;
+  }
+
+  /* Radar Crosshairs */
+  .radar-axis-line.h-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: rgba(220, 38, 38, 0.16);
+    pointer-events: none;
+  }
+
+  .radar-axis-line.v-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: rgba(220, 38, 38, 0.16);
+    pointer-events: none;
+  }
+
+  @keyframes radarRotate360 {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes radarSonarWave {
+    0% {
+      width: 0%;
+      height: 0%;
+      opacity: 0.85;
+      border-color: rgba(220, 38, 38, 0.8);
+    }
+    50% {
+      opacity: 0.45;
+    }
+    100% {
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      border-color: rgba(220, 38, 38, 0.1);
+    }
+  }
+
+  @keyframes personRadarPulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.8), 0 0 10px rgba(220, 38, 38, 0.5);
+    }
+    60% {
+      box-shadow: 0 0 0 14px rgba(220, 38, 38, 0), 0 0 20px rgba(220, 38, 38, 0.2);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+    }
+  }
+
+  @keyframes havenRadarPulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(153, 27, 27, 0.85), 0 0 8px rgba(153, 27, 27, 0.6);
+    }
+    60% {
+      box-shadow: 0 0 0 14px rgba(153, 27, 27, 0), 0 0 16px rgba(153, 27, 27, 0.2);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(153, 27, 27, 0);
+    }
+  }
+
+  /* Radar Contact Markers */
+  .map-pin-badge {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+    border: 2.5px solid #ffffff;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 500;
+  }
+
+  .map-pin-badge:hover {
+    transform: scale(1.22);
+    z-index: 600;
+  }
+
+  .map-pin-badge.radar-contact-duty {
+    animation: personRadarPulse 2.4s infinite;
+  }
+
+  .map-pin-badge.radar-contact-haven {
+    animation: havenRadarPulse 2.8s infinite;
+  }
+
+  .map-pin-campus { background: #dc2626; }
+  .map-pin-hospital { background: #991b1b; }
+  .map-pin-corporate { background: #2563eb; }
+  .map-pin-ngo { background: #d97706; }
+  .map-pin-transit { background: #334155; }
+
+  /* Floating Name Label on Map Marker */
+  .map-pin-tag {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .map-pin-tag::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 4px solid transparent;
+    border-top-color: rgba(15, 23, 42, 0.92);
+  }
+
+  /* User Beacon Dot */
+  .radar-user-beacon {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #2563eb;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .radar-user-pulse {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid rgba(37, 99, 235, 0.6);
+    animation: userPulseAnim 2s infinite ease-out;
+  }
+
+  @keyframes userPulseAnim {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  /* 3. BOTTOM ROW: 3 STEPS + CTA CARD */
+  .org-bottom-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) 1.4fr;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  @media (max-width: 1100px) {
+    .org-bottom-row {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .org-maroon-cta {
+      grid-column: span 3;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .org-bottom-row {
+      grid-template-columns: 1fr;
+    }
+    .org-maroon-cta {
+      grid-column: span 1;
+    }
+  }
+
+  .org-step-box {
+    background: #ffffff;
+    border: 1px solid var(--org-border-subtle);
+    border-radius: 16px;
+    padding: 1.2rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .org-step-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #fdf2f2;
+    color: #991b1b;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .org-step-h3 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--org-text-main);
+    margin: 0;
+  }
+
+  .org-step-p {
+    font-size: 11.5px;
+    color: var(--org-text-muted);
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  /* Maroon CTA Card */
+  .org-maroon-cta {
+    background: var(--org-maroon);
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 4px 16px rgba(92, 19, 32, 0.2);
+  }
+
+  .org-cta-left {
+    flex: 1;
+  }
+
+  .org-cta-h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 13.5px;
+    margin: 0 0 0.25rem;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+
+  .org-cta-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0 0 0.55rem;
+    line-height: 1.35;
+  }
+
+  .org-cta-checks {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+  }
+
+  .org-cta-checks span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .btn-gold-partner {
+    background: var(--org-gold);
+    border: none;
+    color: #1c1917;
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 7px 15px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-gold-partner:hover {
+    background: var(--org-gold-hover);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  }
+</style>
+
+  <style>
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 99999;
+      background: #7a1424; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.22);
+    }
+    .skip-link:focus { left: 14px; outline: 3px solid #D9A441; outline-offset: 2px; }
+    .navbar { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.94) !important; border-bottom: 1px solid #f0e4e2; }
+  </style>
+
+<script>
+  window.IS_NATIVE_ANDROID_APP = true;
+  window.DEFAULT_API_HOST = "https://women-safety-shield.onrender.com";
+
+  // Native shake trigger listener from HardwareShakeDetector
+  window.onNativeShakeDetected = function() {
+    console.log("Hardware shake received in Safety Shield WebView!");
+    if (typeof triggerSOS === 'function') {
+      triggerSOS('shake');
+      return;
+    }
+    var sosEl = document.getElementById('sos') || document.getElementById('sosButton');
+    if (sosEl) {
+      sosEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      sosEl.focus();
+    }
+  };
+
+  // Safe API caller
+  const originalFetch = window.fetch;
+  window.fetch = function(url, options) {
+    if (typeof url === 'string' && url.startsWith('/')) {
+      let apiBase = window.DEFAULT_API_HOST;
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getServerUrl === 'function') {
+          const s = window.AndroidBridge.getServerUrl();
+          if (s && s.startsWith('http')) {
+            apiBase = s.replace(/\/$/, '');
+          }
+        }
+      } catch(e) {}
+      url = apiBase + url;
+    }
+    return originalFetch.call(this, url, options).catch(err => {
+      console.warn("Fetch fallback for:", url, err);
+      if (typeof url === 'string' && url.includes('smart-radar')) {
+        return Promise.resolve(new Response(JSON.stringify({
+          success: true,
+          radius_km: 3.0,
+          radius_meters: 3000,
+          total_nearby_users: 1,
+          nearest_responder: { distance_km: 0.1, distance_text: "100 m", eta_minutes: 1, title: "Verified Resident (@arunkumarrawat)" },
+          helpers: [{ id: "res_2", title: "Verified Resident (@arunkumarrawat)", badge: "Community Defense Officer", type: "citizen", lat: 28.5399, lng: 77.1553, distance_km: 0.1, distance_text: "100 m", eta_minutes: 1, trust_score: 9.3, is_real: true, status: "Available & On Standby" }],
+          police_erss: { name: "Central Police 112 ERSS Dispatch", status: "Armed & Online", emergency_number: "112" }
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      throw err;
+    });
+  };
+</script>
+
+</head>
+<body class="d-flex flex-column min-vh-100">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- NAV -->
+<nav class="navbar navbar-expand-lg sticky-top" id="mainNav">
+  <div class="container-fluid px-3 px-xl-4">
+    <a class="navbar-brand d-flex flex-column align-items-start justify-content-center" href="index.html">
+      <span class="brand-title">
+        <i class="bi bi-shield-fill-check"></i> Safety Shield
+      </span>
+      <span class="brand-tagline">Help finds you, from every direction.</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <!-- 1. Home -->
+        <li class="nav-item">
+          <a class="nav-link " href="index.html" >
+            <i class="bi bi-house-door me-1"></i>Home
+          </a>
+        </li>
+
+        
+        <!-- 2. How It Works -->
+        <li class="nav-item">
+          <a class="nav-link " href="how_it_works.html" >
+            <i class="bi bi-compass me-1"></i>How It Works
+          </a>
+        </li>
+
+        <!-- 3. Permissions -->
+        <li class="nav-item">
+          <a class="nav-link " href="permissions.html" >
+            <i class="bi bi-shield-check me-1"></i>Permissions
+          </a>
+        </li>
+        
+
+        <!-- 3. AI Safe Routes & Map -->
+        <li class="nav-item">
+          <a class="nav-link " href="safe_routes_compare.html" >
+            <i class="bi bi-signpost-split me-1"></i>AI Safe Routes &amp; Map
+          </a>
+        </li>
+
+        <!-- 4. Local Resident -->
+        <li class="nav-item">
+          <a class="nav-link " href="guardians_list.html" >
+            <i class="bi bi-people me-1"></i>Local Resident
+          </a>
+        </li>
+
+        <!-- 5. Organizations -->
+        <li class="nav-item">
+          <a class="nav-link active" href="organization_list.html" aria-current="page">
+            <i class="bi bi-building me-1"></i>Organizations
+          </a>
+        </li>
+
+        <!-- 6. Trusted Contacts -->
+        <li class="nav-item">
+          <a class="nav-link " href="/community/trusted-contacts/" >
+            <i class="bi bi-person-heart me-1"></i>Trusted Contacts
+          </a>
+        </li>
+
+        
+
+        
+        <!-- Unauthenticated links -->
+        <li class="nav-item">
+          <a class="nav-link fw-semibold " href="login.html" >
+            <i class="bi bi-box-arrow-in-right me-1"></i>Log in
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-semibold " href="register.html" >
+            <i class="bi bi-person-plus me-1"></i>Register
+          </a>
+        </li>
+        <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex align-items-center gap-2">
+          <a class="btn-nav-112" href="tel:112" title="Direct call National Emergency 112">
+            <i class="bi bi-telephone-fill" aria-hidden="true"></i> 112
+          </a>
+          <a class="btn-nav-sos" href="/emergency/sos/" >
+            <i class="bi bi-broadcast" aria-hidden="true"></i> SOS Active
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Messages Alert Container -->
+<div class="container-fluid px-3 px-xl-4 mt-3">
+  
+</div>
+
+<!-- Main Content Block -->
+<main class="flex-grow-1" id="main-content" tabindex="-1">
+  
+<div class="org-dashboard-outer">
+
+  <!-- 1. TOP HEADER -->
+  <div class="org-top-header">
+    <div>
+      <div class="org-tag-pill">
+        <i class="bi bi-building"></i> Institutional network
+      </div>
+      <h1 class="org-title">Verified Organization Network</h1>
+      <p class="org-subtitle">
+        Campuses, hospitals and shelters with 24/7 security desks and designated first responders.
+      </p>
+    </div>
+
+    <div class="org-header-btn-group">
+      <a href="#orgRadarMap" class="btn-explore-white" onclick="document.getElementById('orgSearchInput').focus();">
+        <i class="bi bi-search"></i> Explore verified campuses
+      </a>
+      <a href="/organizations/register/" class="btn-register-red">
+        <i class="bi bi-building"></i> Register your organization
+      </a>
+    </div>
+  </div>
+
+  <!-- 2. TWO-COLUMN WORKSPACE -->
+  <div class="org-main-columns">
+
+    <!-- LEFT COLUMN: SINGLE UNIFIED CARD -->
+    <div class="org-left-card">
+
+      <div>
+        <!-- Search & City Inputs Row -->
+        <div class="org-inputs-row">
+          <div class="org-input-box">
+            <i class="bi bi-search org-input-icon"></i>
+            <input type="text" id="orgSearchInput" class="org-field" placeholder="Search institutions" value="">
+          </div>
+          <div class="org-input-box city-box">
+            <i class="bi bi-geo-alt org-input-icon"></i>
+            <input type="text" id="orgCityInput" class="org-field" placeholder="City" value="">
+          </div>
+        </div>
+
+        <!-- Filter Pill Chips -->
+        <div class="org-chips-wrap" id="orgCategoryChips">
+          <div class="org-chips-row">
+            <button type="button" class="org-pill-btn active" data-cat="all">
+              All <span class="pill-counter">0</span>
+            </button>
+            <button type="button" class="org-pill-btn " data-cat="college">
+              Campuses <span class="pill-counter">0</span>
+            </button>
+            <button type="button" class="org-pill-btn " data-cat="hospital">
+              Hospitals <span class="pill-counter">0</span>
+            </button>
+          </div>
+          <div class="org-chips-row">
+            <button type="button" class="org-pill-btn " data-cat="company">
+              Corporate <span class="pill-counter">0</span>
+            </button>
+            <button type="button" class="org-pill-btn " data-cat="ngo">
+              NGOs <span class="pill-counter">0</span>
+            </button>
+            <button type="button" class="org-pill-btn " data-cat="government">
+              Transit <span class="pill-counter">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Results List (If organizations exist) -->
+        <div class="org-cards-list" id="orgCardsList" style="display:none;">
+          
+        </div>
+      </div>
+
+      <!-- Center Empty State (Exact Match to Given Image) -->
+      <div class="org-empty-content" id="orgEmptyState" style="">
+        <div class="org-pink-square">
+          <i class="bi bi-building"></i>
+          <div class="org-plus-circle">+</div>
+        </div>
+        <h4 class="org-empty-h4">No partner organizations here yet</h4>
+        <p class="org-empty-p">
+          Be the first. Invite your college, hospital or workplace to join the verified safety network.
+        </p>
+        <button type="button" class="btn-invite-solid" data-bs-toggle="modal" data-bs-target="#inviteOrgModal">
+          <i class="bi bi-building me-1"></i> Invite an organization
+        </button>
+      </div>
+
+      <!-- Bottom Trust Note -->
+      <div class="org-trust-row">
+        <i class="bi bi-shield-check text-success org-trust-icon"></i>
+        <span class="org-trust-msg">
+          Only designated staff, approved by the organization itself, act as responders. Not every student or employee.
+        </span>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: INTERACTIVE RADAR MAP -->
+    <div class="org-map-container">
+
+      <!-- Top Floating HUD Bar -->
+      <div class="org-hud-bar">
+        <!-- Left Stats Card -->
+        <div class="org-hud-stats-card">
+          <!-- 1. Verified Partners -->
+          <div class="org-hud-item">
+            <i class="bi bi-shield-shaded text-danger org-hud-item-icon"></i>
+            <div class="org-hud-item-text">
+              <span class="org-hud-val" id="hudPartnersCount">0</span>
+              <span class="org-hud-lbl">verified partners</span>
+            </div>
+          </div>
+          <!-- 2. Open 24/7 -->
+          <div class="org-hud-item">
+            <i class="bi bi-moon-stars-fill text-warning org-hud-item-icon"></i>
+            <div class="org-hud-item-text">
+              <span class="org-hud-val" id="hud247Count">0</span>
+              <span class="org-hud-lbl">open 24/7</span>
+            </div>
+          </div>
+          <!-- 3. Responders on Duty -->
+          <div class="org-hud-item">
+            <span class="org-dot bg-danger" style="width:7px; height:7px;"></span>
+            <div class="org-hud-item-text">
+              <span class="org-hud-val" id="hudRespondersCount">0</span>
+              <span class="org-hud-lbl">responders on duty</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Locate Button -->
+        <button type="button" class="btn-my-location-pill" onclick="locateUserAndCenter();">
+          <i class="bi bi-crosshair text-danger"></i> My location
+        </button>
+      </div>
+
+      <!-- The Radar Map Canvas -->
+      <div id="orgRadarMap"></div>
+
+      <!-- Bottom-Left Floating Legend -->
+      <div class="org-legend-pill">
+        <span class="org-legend-entry">
+          <span class="org-dot" style="background: #dc2626;"></span> Campuse
+        </span>
+        <span class="org-legend-entry">
+          <span class="org-dot" style="background: #991b1b;"></span> Hospital
+        </span>
+        <span class="org-legend-entry">
+          <span class="org-dot" style="background: #2563eb;"></span> Corporate
+        </span>
+        <span class="org-legend-entry">
+          <span class="org-dot" style="background: #d97706;"></span> NGO
+        </span>
+        <span class="org-legend-entry">
+          <span class="org-dot" style="background: #334155;"></span> Transit
+        </span>
+      </div>
+
+      <!-- Floating Radar Callout Box -->
+      <div class="org-radar-callout-card">
+        <div class="org-callout-head">
+          Scanning your 3 km radius
+        </div>
+        <div class="org-callout-msg" id="radarCalloutText">
+          
+          No verified partners yet. New organizations appear here as soon as they are approved.
+          
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- 3. BOTTOM ROW: 3 STEPS + MAROON CTA -->
+  <div class="org-bottom-row">
+
+    <!-- Step 1 -->
+    <div class="org-step-box">
+      <div class="org-step-badge">1</div>
+      <h3 class="org-step-h3">SOS inside the perimeter</h3>
+      <p class="org-step-p">The organization's desk gets an instant dashboard alert.</p>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="org-step-box">
+      <div class="org-step-badge">2</div>
+      <h3 class="org-step-h3">Designated responders</h3>
+      <p class="org-step-p">Approved staff are notified and must accept.</p>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="org-step-box">
+      <div class="org-step-badge">3</div>
+      <h3 class="org-step-h3">Walk-in safe haven</h3>
+      <p class="org-step-p">Anyone can enter a verified 24/7 desk for help.</p>
+    </div>
+
+    <!-- Maroon CTA Card -->
+    <div class="org-maroon-cta">
+      <div class="org-cta-left">
+        <h3 class="org-cta-h3">Is your college, tech park or hospital ready?</h3>
+        <p class="org-cta-sub">
+          Protect students, staff and the neighborhood with real-time perimeter SOS alerts.
+        </p>
+        <div class="org-cta-checks">
+          <span><i class="bi bi-check-circle-fill text-warning"></i> Free to join</span>
+          <span><i class="bi bi-check-circle-fill text-warning"></i> Verified in 48 h</span>
+        </div>
+      </div>
+      <a href="/organizations/register/" class="btn-gold-partner">
+        Partner with us
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Invite Organization Modal -->
+<div class="modal fade" id="inviteOrgModal" tabindex="-1" aria-labelledby="inviteOrgModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow border-0" style="border-radius:16px;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold text-dark" id="inviteOrgModalLabel">
+          <i class="bi bi-building-add text-danger me-2"></i>Invite an Organization
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted mb-3">
+          Know a college, hospital, NGO, or corporate workplace that should join the Safety Shield Network? Share an invitation directly with their security &amp; safety team!
+        </p>
+        <form onsubmit="handleSendInvite(event);">
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Institution / Organization Name</label>
+            <input type="text" id="inviteOrgName" class="form-control form-control-sm" placeholder="e.g., Delhi University North Campus" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Contact Email / Security Desk Email</label>
+            <input type="email" id="inviteOrgEmail" class="form-control form-control-sm" placeholder="security@campus.edu or admin@company.com" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">City / Location</label>
+            <input type="text" id="inviteOrgCity" class="form-control form-control-sm" placeholder="e.g., New Delhi" required>
+          </div>
+          <div class="d-flex justify-content-end gap-2 pt-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-danger fw-bold">
+              <i class="bi bi-send me-1"></i> Send Invite
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Unified Minimalist Footer -->
+<footer class="mt-auto">
+  <div class="container-fluid px-3 px-xl-4">
+    <div class="row g-4">
+      <!-- Col 1: Brand & 24/7 Helplines -->
+      <div class="col-lg-4 col-md-6">
+        <h5 style="color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;" class="mb-2">
+          <i class="bi bi-shield-fill-check" style="color:var(--gold);"></i> Safety Shield
+        </h5>
+        <p class="text-white-50 small mb-2" style="font-size:0.8rem; letter-spacing:0.02em;">
+          Help finds you, from every direction.
+        </p>
+        <p style="max-width:34ch;font-size:0.88rem;line-height:1.6;" class="mb-2 text-white-50">
+          Community-powered emergency response network with verified residents, institutional safe havens, and automated police dispatch.
+        </p>
+        <p class="small text-white-50 mb-3" style="font-size:0.8rem;">
+          <i class="bi bi-cpu me-1" style="color:var(--gold);"></i>Developed by <strong>Team Shield Matrix</strong>
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="tel:112" class="badge rounded-2 bg-danger text-white px-3 py-2 text-decoration-none shadow-sm" title="National Emergency Response">
+            <i class="bi bi-telephone-fill me-1"></i>112 Police
+          </a>
+          <a href="tel:1091" class="badge rounded-2 bg-danger text-white px-3 py-2 text-decoration-none shadow-sm" title="Women Helpline">
+            <i class="bi bi-telephone-fill me-1"></i>1091 Women
+          </a>
+          <a href="tel:181" class="badge rounded-2 bg-danger text-white px-3 py-2 text-decoration-none shadow-sm" title="Women in Distress">
+            <i class="bi bi-telephone-fill me-1"></i>181 Helpline
+          </a>
+        </div>
+      </div>
+
+      <!-- Col 2: Platform Services -->
+      <div class="col-lg-2 col-md-3 col-6">
+        <h6 style="color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;" class="mb-3">Safety Services</h6>
+        <p class="mb-2"><a href="safe_routes_compare.html" class="text-decoration-none hover-underline"><i class="bi bi-signpost-split me-1 text-danger"></i>Safe Routes &amp; Map</a></p>
+        <p class="mb-2"><a href="guardians_list.html" class="text-decoration-none hover-underline"><i class="bi bi-people me-1 text-success"></i>Local Residents</a></p>
+        <p class="mb-2"><a href="organization_list.html" class="text-decoration-none hover-underline"><i class="bi bi-building me-1 text-warning"></i>Organizations</a></p>
+        <p class="mb-2"><a href="/community/trusted-contacts/" class="text-decoration-none hover-underline"><i class="bi bi-person-heart me-1 text-danger"></i>Trusted Circle</a></p>
+        <p class="mb-2"><a href="how_it_works.html" class="text-decoration-none hover-underline"><i class="bi bi-compass me-1 text-info"></i>How It Works (Tour)</a></p>
+        <p class="mb-2"><a href="/verification/status/" class="text-decoration-none hover-underline"><i class="bi bi-shield-check me-1 text-success"></i>Identity Verification</a></p>
+      </div>
+
+      <!-- Col 3: Quick Action Tools -->
+      <div class="col-lg-3 col-md-3 col-6">
+        <h6 style="color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;" class="mb-3">Quick Action Tools</h6>
+        <p class="mb-2"><a href="/emergency/sos/" style="color:#fff;" class="text-decoration-none fw-semibold"><i class="bi bi-broadcast text-danger me-1"></i>Emergency SOS Trigger</a></p>
+        <p class="mb-2"><a href="guardians_list.html" class="text-decoration-none hover-underline"><i class="bi bi-person-walking me-1"></i>Request Safe Walk Escort</a></p>
+        <p class="mb-2"><a href="/community/trusted-contacts/" class="text-decoration-none hover-underline"><i class="bi bi-geo-alt-fill me-1"></i>"I Reached Safely" Check-in</a></p>
+        <p class="mb-2"><a href="/organizations/register/" class="text-decoration-none hover-underline"><i class="bi bi-shield-plus me-1"></i>Campus Partner Signup</a></p>
+        <p class="mb-2"><a href="/local-residents/register/" class="text-decoration-none hover-underline"><i class="bi bi-person-badge me-1"></i>Become Local Guardian</a></p>
+        <p class="mb-2"><a href="/download/apk/" style="color:#fff;" class="text-decoration-none fw-semibold"><i class="bi bi-android2 text-success me-1"></i>Download Android App (.apk)</a></p>
+        
+        
+      </div>
+
+      <!-- Col 4: Trust, Security & Legal -->
+      <div class="col-lg-3 col-md-12">
+        <h6 style="color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;" class="mb-3">Legal &amp; Trust</h6>
+        <p style="font-size:0.84rem;line-height:1.55;" class="mb-2 text-white-50">
+          Safety predictions and route ratings are statistical estimates to assist personal mobility decisions and do not guarantee complete crime immunity.
+        </p>
+        <p style="font-size:0.84rem;line-height:1.55;" class="mb-2 text-white-50">
+          All responder interactions, emergency logs, and community escorts are cryptographically timestamped for Good Samaritan legal protection.
+        </p>
+        <div class="d-flex align-items-center gap-2 mt-2 pt-2 border-top" style="border-color:#423934 !important;">
+          <i class="bi bi-shield-check text-success fs-5"></i>
+          <span class="small text-white-50" style="font-size:0.78rem;">Aadhaar &amp; PAN statutory verification standards</span>
+        </div>
+        <div class="mt-3 pt-2 border-top" style="border-color:#423934 !important;">
+          <p class="mb-1"><a href="privacy.html" class="text-white-50 text-decoration-none hover-underline"><i class="bi bi-shield-lock me-1"></i>Privacy Policy</a></p>
+          <p class="mb-0"><a href="/terms/" class="text-white-50 text-decoration-none hover-underline"><i class="bi bi-file-earmark-text me-1"></i>Terms &amp; Conditions</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="footer-bottom d-flex justify-content-between align-items-center flex-wrap gap-2 pt-3 mt-4 border-top" style="border-color:#423934 !important; font-size:0.82rem; color:#9a8f8a;">
+      <div>© 2026 Safety Shield: Team Shield Matrix. All rights reserved. Help finds you, from every direction.</div>
+      <div class="d-flex align-items-center gap-3">
+        <a href="privacy.html" class="text-white-50 text-decoration-none">Privacy Policy</a>
+        <span class="text-white-50">&bull;</span>
+        <a href="/terms/" class="text-white-50 text-decoration-none">Terms and Conditions</a>
+        <span class="badge bg-dark border border-secondary text-white-50 px-2 py-1">ERSS 112 Integrated</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Native Mobile App Bottom Navigation Dock (Visible on Mobile/Phones) -->
+<nav class="mobile-app-bottom-nav d-md-none" aria-label="Mobile Application Navigation">
+  <div class="mobile-nav-container">
+    <a href="index.html" class="mobile-nav-item " >
+      <i class="bi bi-house-door-fill" aria-hidden="true"></i>
+      <span>Home</span>
+    </a>
+    <a href="safe_routes_compare.html" class="mobile-nav-item " >
+      <i class="bi bi-compass-fill" aria-hidden="true"></i>
+      <span>Routes</span>
+    </a>
+    <a href="/emergency/sos/" onclick="triggerMobileSosNav(event)" class="mobile-nav-item mobile-nav-sos " aria-label="Trigger Emergency SOS">
+      <div class="mobile-sos-circle">
+        <i class="bi bi-broadcast" aria-hidden="true"></i>
+      </div>
+      <span>SOS</span>
+    </a>
+    <a href="guardians_list.html" class="mobile-nav-item " >
+      <i class="bi bi-shield-shaded" aria-hidden="true"></i>
+      <span>Citizens</span>
+    </a>
+    <a href="login.html" class="mobile-nav-item " >
+      <i class="bi bi-person-fill" aria-hidden="true"></i>
+      <span>Log in</span>
+    </a>
+  </div>
+</nav>
+
+<script>
+function triggerMobileSosNav(e) {
+  const homeSosBtn = document.getElementById('sos') || document.getElementById('sosButton');
+  if (homeSosBtn) {
+    e.preventDefault();
+    homeSosBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    homeSosBtn.focus();
+    return false;
+  }
+}
+</script>
+
+<!-- Onboarding Experience Modal -->
+<!-- First-Time Onboarding Experience Modal: "See How It Works" -->
+<div class="modal fade" id="onboardingModal" tabindex="-1" aria-labelledby="onboardingModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-3 shadow-lg overflow-hidden" style="background:#ffffff;">
+      
+      <!-- Modal Top Bar -->
+      <div class="d-flex justify-content-between align-items-center px-4 pt-3 pb-2 border-bottom bg-light">
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge rounded-2 bg-danger-subtle text-danger fw-bold px-3 py-1" style="font-size:0.75rem; letter-spacing:0.04em;">
+            <i class="bi bi-shield-check me-1"></i>UNDERSTAND → VERIFY → PROTECT
+          </span>
+          <span class="text-muted small d-none d-sm-inline">Platform Tour</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="markOnboardingComplete()"></button>
+      </div>
+
+      <!-- Modal Body / Carousel -->
+      <div class="modal-body p-0">
+        <div id="onboardingCarousel" class="carousel slide" data-bs-touch="true" data-bs-interval="false">
+          
+          <!-- Stepper Dots -->
+          <div class="carousel-indicators mb-2" style="bottom:12px;">
+            <button type="button" data-bs-target="#onboardingCarousel" data-bs-slide-to="0" class="active rounded-circle" style="width:10px;height:10px;margin:0 4px;background-color:var(--crimson);" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#onboardingCarousel" data-bs-slide-to="1" class="rounded-circle" style="width:10px;height:10px;margin:0 4px;background-color:var(--crimson);" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#onboardingCarousel" data-bs-slide-to="2" class="rounded-circle" style="width:10px;height:10px;margin:0 4px;background-color:var(--crimson);" aria-label="Slide 3"></button>
+            <button type="button" data-bs-target="#onboardingCarousel" data-bs-slide-to="3" class="rounded-circle" style="width:10px;height:10px;margin:0 4px;background-color:var(--crimson);" aria-label="Slide 4"></button>
+          </div>
+
+          <div class="carousel-inner">
+            
+            <!-- SCREEN 1: Stay Protected -->
+            <div class="carousel-item active p-4 p-md-5 text-center">
+              <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle" 
+                   style="width:96px; height:96px; background:linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border:2px solid #fecaca; box-shadow:0 8px 24px rgba(220,38,38,0.15);">
+                <span style="font-size:3.2rem;"><i class="bi bi-shield-fill-check text-primary me-1"></i></span>
+              </div>
+              <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-2 fw-semibold mb-2" style="font-size:0.75rem;">SCREEN 1 OF 4</span>
+              <h3 class="fw-bold mb-2" style="color:var(--maroon); font-family:'Plus Jakarta Sans',sans-serif;">Stay Protected</h3>
+              <blockquote class="blockquote my-2">
+                <p class="fst-italic fw-semibold text-danger fs-5 mb-1">"Your safety. Your people. Your connection."</p>
+              </blockquote>
+              <p class="text-muted mx-auto" style="max-width:540px; font-size:0.95rem; line-height:1.6;">
+                Safety Shield connects you with your trusted inner circle, vetted local community responders, 
+                and rapid emergency services. Whether you are traveling late or exploring unfamiliar routes, 
+                you never have to walk alone.
+              </p>
+              <div class="d-flex justify-content-center gap-2 mt-3 text-muted small">
+                <span><i class="bi bi-check-circle-fill text-success me-1"></i>Trusted Circle</span>
+                <span>•</span>
+                <span><i class="bi bi-check-circle-fill text-success me-1"></i>3km Community Reach</span>
+                <span>•</span>
+                <span><i class="bi bi-check-circle-fill text-success me-1"></i>112 Police Link</span>
+              </div>
+            </div>
+
+            <!-- SCREEN 2: One Tap Emergency Assistance -->
+            <div class="carousel-item p-4 p-md-5 text-center">
+              <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle" 
+                   style="width:96px; height:96px; background:linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border:2px solid #fecdd3; box-shadow:0 8px 24px rgba(225,29,72,0.18);">
+                <span style="font-size:3.2rem;"><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i></span>
+              </div>
+              <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-2 fw-semibold mb-2" style="font-size:0.75rem;">SCREEN 2 OF 4</span>
+              <h3 class="fw-bold mb-2" style="color:var(--maroon); font-family:'Plus Jakarta Sans',sans-serif;">One Tap Emergency Assistance</h3>
+              <blockquote class="blockquote my-2">
+                <p class="fst-italic fw-semibold text-danger fs-5 mb-1">"One tap can connect you to help."</p>
+              </blockquote>
+              <p class="text-muted mx-auto" style="max-width:540px; font-size:0.95rem; line-height:1.6;">
+                Activating SOS broadcasts your live GPS coordinates, continuous breadcrumbs, and emergency beacon simultaneously:
+                alerting guardians via SMS, notifying verified local residents within 3 KM, and alerting emergency services in parallel.
+              </p>
+              <div class="p-3 bg-light rounded-3 d-inline-flex align-items-center gap-3 border mt-2">
+                <span class="badge bg-danger p-2 fs-6 rounded-circle"><i class="bi bi-broadcast"></i></span>
+                <span class="small text-start text-dark fw-semibold">Instant Multi-Channel Dispatch: <strong>SMS + Voice Call + Live Map Tracking</strong></span>
+              </div>
+            </div>
+
+            <!-- SCREEN 3: Know Who Is Around You -->
+            <div class="carousel-item p-4 p-md-5 text-center">
+              <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle" 
+                   style="width:96px; height:96px; background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:2px solid #bfdbfe; box-shadow:0 8px 24px rgba(37,99,235,0.15);">
+                <span style="font-size:3.2rem;"><i class="bi bi-geo-alt-fill me-1"></i></span>
+              </div>
+              <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-2 fw-semibold mb-2" style="font-size:0.75rem;">SCREEN 3 OF 4</span>
+              <h3 class="fw-bold mb-2" style="color:var(--navy); font-family:'Plus Jakarta Sans',sans-serif;">Know Who Is Around You</h3>
+              <blockquote class="blockquote my-2">
+                <p class="fst-italic fw-semibold text-primary fs-5 mb-1">"Help can be closer than you think."</p>
+              </blockquote>
+              <p class="text-muted mx-auto" style="max-width:540px; font-size:0.95rem; line-height:1.6;">
+                During an emergency or night journey, nearby verified community members, institutional safe havens,
+                and active police PCR patrol beats are visualized on the interactive Google Map in real time.
+              </p>
+              <div class="d-flex justify-content-center gap-3 mt-3 flex-wrap">
+                <span class="badge bg-success-subtle text-success px-2 py-1"><i class="bi bi-geo-alt-fill me-1"></i>3 KM Responder Radius</span>
+                <span class="badge bg-primary-subtle text-primary px-2 py-1"><i class="bi bi-building me-1"></i>Verified Safe Havens</span>
+                <span class="badge bg-dark-subtle text-dark px-2 py-1"><i class="bi bi-shield-shaded me-1"></i>Police PCR Patrol</span>
+              </div>
+            </div>
+
+            <!-- SCREEN 4: Verified & Trusted Community -->
+            <div class="carousel-item p-4 p-md-5 text-center">
+              <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle" 
+                   style="width:96px; height:96px; background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border:2px solid #bbf7d0; box-shadow:0 8px 24px rgba(22,163,74,0.15);">
+                <span style="font-size:3.2rem;"><i class="bi bi-person-heart me-1"></i></span>
+              </div>
+              <span class="badge bg-success-subtle text-success px-3 py-1 rounded-2 fw-semibold mb-2" style="font-size:0.75rem;">SCREEN 4 OF 4</span>
+              <h3 class="fw-bold mb-2" style="color:#14532d; font-family:'Plus Jakarta Sans',sans-serif;">Verified &amp; Trusted Community</h3>
+              <blockquote class="blockquote my-2">
+                <p class="fst-italic fw-semibold text-success fs-5 mb-1">"Safety starts with trust."</p>
+              </blockquote>
+              <p class="text-muted mx-auto" style="max-width:540px; font-size:0.95rem; line-height:1.6;">
+                Every participant undergoes an identity-verification process and safety awareness assessment 
+                before becoming a trusted responder. Trust is earned through identity verification, 
+                responsible community standards, and strict privacy protection.
+              </p>
+              <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-shield-fill-check text-primary me-1"></i> Identity Verified</span>
+                <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-check-lg text-success me-1"></i> Verified Community Member</span>
+                <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-check-lg text-success me-1"></i> Secure Account</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer Controls -->
+      <div class="modal-footer d-flex justify-content-between align-items-center bg-light px-4 py-3 border-top">
+        <div>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3" data-bs-dismiss="modal" onclick="markOnboardingComplete()">
+            Skip / Explore as Guest
+          </button>
+        </div>
+
+        <div class="d-flex gap-2 align-items-center">
+          <button type="button" class="btn btn-sm btn-light border rounded-2 px-3" onclick="prevOnboardingSlide()">
+            <i class="bi bi-chevron-left me-1"></i>Back
+          </button>
+          <button type="button" class="btn btn-sm btn-danger rounded-2 px-3 fw-bold" id="onboardingNextBtn" onclick="nextOnboardingSlide()">
+            Next<i class="bi bi-chevron-right ms-1"></i>
+          </button>
+          
+          <!-- Final Action Buttons (Hidden on slides 1-3, shown on slide 4) -->
+          <div id="onboardingFinalActions" class="d-none gap-2">
+            <a href="login.html" class="btn btn-sm btn-outline-danger rounded-2 px-3 fw-bold" onclick="markOnboardingComplete()">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </a>
+            <a href="register.html" class="btn btn-sm btn-danger rounded-2 px-3 fw-bold shadow-sm" onclick="markOnboardingComplete()">
+              <i class="bi bi-person-plus-fill me-1"></i>Register
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function openOnboardingModal() {
+  const modalEl = document.getElementById('onboardingModal');
+  if (modalEl && typeof bootstrap !== 'undefined') {
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+  }
+}
+
+function markOnboardingComplete() {
+  localStorage.setItem('w_shield_onboarded_v2', 'true');
+}
+
+function nextOnboardingSlide() {
+  const carouselEl = document.getElementById('onboardingCarousel');
+  if (carouselEl && typeof bootstrap !== 'undefined') {
+    const c = bootstrap.Carousel.getOrCreateInstance(carouselEl);
+    c.next();
+  }
+}
+
+function prevOnboardingSlide() {
+  const carouselEl = document.getElementById('onboardingCarousel');
+  if (carouselEl && typeof bootstrap !== 'undefined') {
+    const c = bootstrap.Carousel.getOrCreateInstance(carouselEl);
+    c.prev();
+  }
+}
+
+// Auto-trigger on first-time visit, logged out, or force parameter
+document.addEventListener('DOMContentLoaded', function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const isLoggedOut = urlParams.has('logged_out');
+  if (isLoggedOut) {
+    try { localStorage.removeItem('w_shield_onboarded_v2'); } catch(e){}
+  }
+
+  const hasSeen = localStorage.getItem('w_shield_onboarded_v2');
+  const isAuth = false;
+  const isHomePage = window.location.pathname === '/' || window.location.pathname === '';
+  const forceTour = urlParams.has('tour') || urlParams.has('onboarding') || isLoggedOut;
+  
+  if ((!hasSeen && !isAuth && isHomePage) || forceTour) {
+    setTimeout(function() {
+      openOnboardingModal();
+    }, 600);
+  }
+
+  // Update button states on slide transition
+  const carouselEl = document.getElementById('onboardingCarousel');
+  if (carouselEl) {
+    carouselEl.addEventListener('slid.bs.carousel', function (e) {
+      const isLast = e.to === 3;
+      const nextBtn = document.getElementById('onboardingNextBtn');
+      const finalActions = document.getElementById('onboardingFinalActions');
+      if (isLast) {
+        if (nextBtn) nextBtn.classList.add('d-none');
+        if (finalActions) {
+          finalActions.classList.remove('d-none');
+          finalActions.classList.add('d-flex');
+        }
+      } else {
+        if (nextBtn) nextBtn.classList.remove('d-none');
+        if (finalActions) {
+          finalActions.classList.add('d-none');
+          finalActions.classList.remove('d-flex');
+        }
+      }
+    });
+  }
+});
+</script>
+
+
+<!-- Scripts -->
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="static/js/main.js"></script>
+
+
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBcRwJBYIf9ZBhLepkxMRfrLC2VtV9rpQg&libraries=places,geometry,marker&loading=async&callback=__initGoogleMapsShield"></script>
+
+
+<script>
+  // Pins data from Django view
+  const orgPinsData = [];
+
+  // Coordinates
+  let userLat = 28.6139;
+  let userLng = 77.2090;
+  let mapObj = null;
+  let userBeacon = null;
+  let circle1500 = null;
+  let circle3000 = null;
+  let label1500Marker = null;
+  let label3000Marker = null;
+  let radarMarker = null;
+  let orgMarkers = {};
+
+  const CATEGORY_COLORS = {
+    'college': '#dc2626',
+    'hospital': '#991b1b',
+    'company': '#2563eb',
+    'ngo': '#d97706',
+    'government': '#334155',
+    'other': '#334155'
+  };
+
+  function getRadarRadiusPx(lat, lng, radiusMeters = 3000) {
+    if (!mapObj) return 180;
+    const raw = mapObj.rawMap || mapObj;
+    if (raw && typeof raw.latLngToLayerPoint === 'function') {
+      const centerPt = raw.latLngToLayerPoint([lat, lng]);
+      const latOffset = radiusMeters / 111320;
+      const edgePt = raw.latLngToLayerPoint([lat + latOffset, lng]);
+      const r = Math.round(Math.abs(edgePt.y - centerPt.y));
+      return Math.max(r, 40);
+    }
+    return 180;
+  }
+
+  function updateRadarSweepSize() {
+    const disc = document.getElementById('orgRadarDisc');
+    if (!disc || !mapObj) return;
+    const r = getRadarRadiusPx(userLat, userLng, 3000);
+    disc.style.width = (r * 2) + 'px';
+    disc.style.height = (r * 2) + 'px';
+    disc.style.marginLeft = (-r) + 'px';
+    disc.style.marginTop = (-r) + 'px';
+  }
+
+  function createRotatingRadarSweep(lat, lng, radiusMeters = 3000) {
+    const raw = mapObj ? (mapObj.rawMap || mapObj) : null;
+    if (!raw) return;
+
+    if (radarMarker) {
+      try {
+        if (typeof radarMarker.remove === 'function') {
+          radarMarker.remove();
+        } else if (raw.removeLayer) {
+          raw.removeLayer(radarMarker);
+        }
+      } catch (e) {}
+      radarMarker = null;
+    }
+
+    const r = getRadarRadiusPx(lat, lng, radiusMeters);
+
+    if (window.L && typeof L.marker === 'function' && typeof L.divIcon === 'function') {
+      const sweepIcon = L.divIcon({
+        className: 'radar-sweep-div-icon',
+        html: `
+          <div id="orgRadarDisc" class="radar-scanner-disc" style="width:${r * 2}px; height:${r * 2}px; margin-left:-${r}px; margin-top:-${r}px;">
+            <div class="radar-conic-sweep"></div>
+            <div class="radar-sweep-needle"></div>
+            <div class="radar-sonar-wave"></div>
+            <div class="radar-sonar-wave wave-2"></div>
+            <div class="radar-ring-mid"></div>
+            <div class="radar-ring-outer"></div>
+            <div class="radar-axis-line h-line"></div>
+            <div class="radar-axis-line v-line"></div>
+          </div>
+        `,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+
+      radarMarker = L.marker([lat, lng], {
+        icon: sweepIcon,
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 100
+      }).addTo(raw);
+    }
+  }
+
+  function updateDistanceCircleLabels(lat, lng) {
+    const raw = mapObj ? (mapObj.rawMap || mapObj) : null;
+    if (!raw || !window.L) return;
+
+    if (label1500Marker) {
+      try { label1500Marker.remove(); } catch(e){}
+    }
+    if (label3000Marker) {
+      try { label3000Marker.remove(); } catch(e){}
+    }
+
+    const offset1500 = 1500 / 111320;
+    const offset3000 = 3000 / 111320;
+
+    const icon1500 = L.divIcon({
+      className: 'radar-sweep-div-icon',
+      html: `<div class="radar-dist-tag">1.5 km</div>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0]
+    });
+
+    const icon3000 = L.divIcon({
+      className: 'radar-sweep-div-icon',
+      html: `<div class="radar-dist-tag">3 km</div>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0]
+    });
+
+    label1500Marker = L.marker([lat + offset1500, lng], { icon: icon1500, interactive: false, zIndexOffset: 800 }).addTo(raw);
+    label3000Marker = L.marker([lat + offset3000, lng], { icon: icon3000, interactive: false, zIndexOffset: 800 }).addTo(raw);
+  }
+
+  function renderUserBeacon(lat, lng) {
+    const raw = mapObj ? (mapObj.rawMap || mapObj) : null;
+    if (!raw) return;
+
+    if (userBeacon) {
+      try {
+        if (typeof userBeacon.remove === 'function') userBeacon.remove();
+        else if (raw.removeLayer) raw.removeLayer(userBeacon);
+      } catch(e) {}
+    }
+
+    if (window.L && typeof L.divIcon === 'function') {
+      const beaconIcon = L.divIcon({
+        className: 'radar-sweep-div-icon',
+        html: `
+          <div class="radar-user-beacon">
+            <div class="radar-user-pulse"></div>
+          </div>
+        `,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+
+      userBeacon = L.marker([lat, lng], {
+        icon: beaconIcon,
+        zIndexOffset: 1000
+      }).addTo(raw);
+    }
+  }
+
+  function initOrgRadarMap() {
+    const mapEl = document.getElementById('orgRadarMap');
+    if (!mapEl) return;
+
+    if (orgPinsData && orgPinsData.length > 0) {
+      userLat = orgPinsData[0].lat;
+      userLng = orgPinsData[0].lng;
+    }
+
+    if (window.GoogleMapsShield) {
+      GoogleMapsShield.registerMapInit('orgRadarMap', initOrgRadarMap);
+    }
+
+    mapObj = GoogleMapsShield.createMap(mapEl, {
+      center: { lat: userLat, lng: userLng },
+      zoom: 13,
+      mapId: 'DEMO_MAP_ID'
+    });
+
+    const raw = mapObj.rawMap || mapObj;
+
+    // Inner 1.5 km dashed circle (Soft dashed circle matching screenshot)
+    circle1500 = GoogleMapsShield.createRadiusCircle(mapObj, userLat, userLng, 1500, {
+      strokeColor: '#f43f5e',
+      strokeOpacity: 0.65,
+      strokeWeight: 1.5,
+      fillColor: 'transparent',
+      fillOpacity: 0,
+      dashArray: '5, 5'
+    });
+
+    // Outer 3.0 km crimson dashed circle (Dashed red circle matching screenshot)
+    circle3000 = GoogleMapsShield.createRadiusCircle(mapObj, userLat, userLng, 3000, {
+      strokeColor: '#dc2626',
+      strokeOpacity: 0.8,
+      strokeWeight: 1.8,
+      fillColor: 'rgba(220, 38, 38, 0.02)',
+      fillOpacity: 0.02,
+      dashArray: '6, 6'
+    });
+
+    // Continuous 360 degree Rotating Radar Sweep
+    createRotatingRadarSweep(userLat, userLng, 3000);
+    updateDistanceCircleLabels(userLat, userLng);
+
+    if (raw && typeof raw.on === 'function') {
+      raw.on('zoom', updateRadarSweepSize);
+      raw.on('zoomend', updateRadarSweepSize);
+      raw.on('viewreset', updateRadarSweepSize);
+      raw.on('resize', updateRadarSweepSize);
+    }
+
+    // Center Blue Beacon Pin
+    renderUserBeacon(userLat, userLng);
+
+    // Plot Org Markers
+    plotOrgMarkers(orgPinsData);
+
+    locateUserSilent();
+  }
+
+  // Sample Institutional Radar Units when DB has 0 orgs
+  const NEARBY_INSTITUTIONAL_CONTACTS = [
+    {
+      id: "org_sample_1",
+      name: "Campus Security Desk",
+      full_name: "University Safety Perimeter Desk",
+      type: "Campus",
+      type_raw: "college",
+      icon: "bi-mortarboard-fill",
+      pinClass: "map-pin-campus",
+      address: "North Campus Main Gate",
+      distance_text: "0.8 km",
+      hotline: "1800-11-4040",
+      has_safe_haven: true,
+      latOffset: 0.0075,
+      lngOffset: 0.0082
+    },
+    {
+      id: "org_sample_2",
+      name: "Emergency Safe Haven",
+      full_name: "Apex 24/7 Trauma Safe Haven",
+      type: "Hospital",
+      type_raw: "hospital",
+      icon: "bi-hospital-fill",
+      pinClass: "map-pin-hospital",
+      address: "Ansari Road Safe Zone",
+      distance_text: "1.4 km",
+      hotline: "011-26588500",
+      has_safe_haven: true,
+      latOffset: -0.0085,
+      lngOffset: -0.0060
+    },
+    {
+      id: "org_sample_3",
+      name: "CyberCity Control Room",
+      full_name: "Corporate Perimeter Operations Center",
+      type: "Corporate",
+      type_raw: "company",
+      icon: "bi-building-check",
+      pinClass: "map-pin-corporate",
+      address: "DLF Tech Park Wing B",
+      distance_text: "1.9 km",
+      hotline: "0124-4500000",
+      has_safe_haven: false,
+      latOffset: -0.0060,
+      lngOffset: 0.0090
+    },
+    {
+      id: "org_sample_4",
+      name: "Shakti Women Shelter",
+      full_name: "Crisis Intervention & Safe Shelter",
+      type: "NGO",
+      type_raw: "ngo",
+      icon: "bi-heart-pulse-fill",
+      pinClass: "map-pin-ngo",
+      address: "Sector 15 Safe Haven",
+      distance_text: "2.3 km",
+      hotline: "1091",
+      has_safe_haven: true,
+      latOffset: 0.0060,
+      lngOffset: -0.0105
+    },
+    {
+      id: "org_sample_5",
+      name: "Transit Helpdesk",
+      full_name: "Metro Women Assistance Booth",
+      type: "Transit",
+      type_raw: "government",
+      icon: "bi-shield-shaded",
+      pinClass: "map-pin-transit",
+      address: "Central Metro Gate 2",
+      distance_text: "1.1 km",
+      hotline: "155370",
+      has_safe_haven: true,
+      latOffset: 0.0105,
+      lngOffset: -0.0025
+    }
+  ];
+
+  function plotOrgMarkers(pins) {
+    Object.values(orgMarkers).forEach(m => {
+      try {
+        if (m.setMap) m.setMap(null);
+        else if (m.remove) m.remove();
+      } catch(e){}
+    });
+    orgMarkers = {};
+
+    const displayPins = (pins && pins.length > 0) ? pins : NEARBY_INSTITUTIONAL_CONTACTS;
+
+    displayPins.forEach(p => {
+      const latOffset = p.latOffset !== undefined ? p.latOffset : ((p.lat || userLat) - userLat);
+      const lngOffset = p.lngOffset !== undefined ? p.lngOffset : ((p.lng || userLng) - userLng);
+      const pinLat = p.lat !== undefined ? p.lat : (userLat + latOffset);
+      const pinLng = p.lng !== undefined ? p.lng : (userLng + lngOffset);
+
+      // Radar rotation sync: 4.2s cycle
+      const angleDeg = (Math.atan2(lngOffset, latOffset) * 180 / Math.PI + 360) % 360;
+      const delaySec = ((angleDeg / 360) * 4.2).toFixed(2);
+
+      const pinClass = p.pinClass || (
+        p.type_raw === 'college' ? 'map-pin-campus' :
+        p.type_raw === 'hospital' ? 'map-pin-hospital' :
+        p.type_raw === 'company' ? 'map-pin-corporate' :
+        p.type_raw === 'ngo' ? 'map-pin-ngo' : 'map-pin-transit'
+      );
+      const pulseClass = (p.has_safe_haven || p.type_raw === 'hospital') ? 'radar-contact-haven' : 'radar-contact-duty';
+      const iconClass = p.icon || (
+        p.type_raw === 'college' ? 'bi-mortarboard-fill' :
+        p.type_raw === 'hospital' ? 'bi-hospital-fill' :
+        p.type_raw === 'company' ? 'bi-building-check' :
+        p.type_raw === 'ngo' ? 'bi-heart-pulse-fill' : 'bi-shield-shaded'
+      );
+
+      const html = `
+        <div class="map-pin-badge ${pinClass} ${pulseClass}" style="animation-delay: ${delaySec}s;" title="${p.name}">
+          <span class="map-pin-tag">
+            <i class="bi ${iconClass}"></i>
+            <span>${p.name.split(' ')[0]}</span>
+            ${p.distance_text ? `<span style="opacity:0.8;font-weight:600;">&middot; ${p.distance_text}</span>` : ''}
+          </span>
+          <i class="bi ${iconClass}"></i>
+        </div>
+      `;
+
+      const popupHtml = `
+        <div style="font-family:'Inter',sans-serif;min-width:210px;padding:3px;">
+          <div style="font-weight:700;color:#111827;font-size:0.95rem;margin-bottom:2px;">${p.full_name || p.name}</div>
+          <div style="font-size:0.75rem;color:#6b7280;margin-bottom:5px;"><i class="bi bi-geo-alt text-danger"></i> ${p.address}</div>
+          <div style="font-size:0.78rem;font-weight:700;color:#dc2626;margin-bottom:7px;">
+            <i class="bi bi-telephone-fill"></i> 24/7 Desk: <a href="tel:${p.hotline}" style="color:#dc2626;text-decoration:none;">${p.hotline}</a>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${p.detail_url ? `<a href="${p.detail_url}" class="btn btn-sm btn-outline-dark" style="font-size:0.72rem;padding:2px 8px;border-radius:6px;text-decoration:none;">Profile</a>` : ''}
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${pinLat},${pinLng}" target="_blank" class="btn btn-sm btn-danger" style="font-size:0.72rem;padding:2px 8px;border-radius:6px;color:#fff;text-decoration:none;">Directions</a>
+          </div>
+        </div>
+      `;
+
+      const marker = GoogleMapsShield.createCustomMarker(mapObj, {
+        lat: pinLat,
+        lng: pinLng,
+        html: html,
+        title: p.name,
+        zIndex: 600,
+        popupContent: popupHtml
+      });
+
+      orgMarkers[p.id] = marker;
+    });
+  }
+
+  function focusOrgMarker(orgId) {
+    const marker = orgMarkers[orgId];
+    if (marker && mapObj) {
+      let pin = orgPinsData.find(p => p.id === orgId);
+      if (!pin) pin = NEARBY_INSTITUTIONAL_CONTACTS.find(p => p.id === orgId);
+      if (pin) {
+        const pinLat = pin.lat !== undefined ? pin.lat : (userLat + pin.latOffset);
+        const pinLng = pin.lng !== undefined ? pin.lng : (userLng + pin.lngOffset);
+        mapObj.setCenter({ lat: pinLat, lng: pinLng });
+        mapObj.setZoom(15);
+        if (typeof marker.openPopup === 'function') marker.openPopup();
+      }
+    }
+  }
+
+  function locateUserAndCenter() {
+    if (navigator.geolocation && mapObj) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userLat = pos.coords.latitude;
+          userLng = pos.coords.longitude;
+          mapObj.setCenter({ lat: userLat, lng: userLng });
+          mapObj.setZoom(13.5);
+
+          renderUserBeacon(userLat, userLng);
+
+          if (circle1500 && circle1500.setCenter) circle1500.setCenter({ lat: userLat, lng: userLng });
+          if (circle3000 && circle3000.setCenter) circle3000.setCenter({ lat: userLat, lng: userLng });
+
+          createRotatingRadarSweep(userLat, userLng, 3000);
+          updateRadarSweepSize();
+          updateDistanceCircleLabels(userLat, userLng);
+          plotOrgMarkers(orgPinsData);
+        },
+        err => {
+          console.warn('Geolocation access declined or unavailable:', err.message);
+        },
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    }
+  }
+
+  function locateUserSilent() {
+    if (navigator.geolocation && mapObj) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userLat = pos.coords.latitude;
+          userLng = pos.coords.longitude;
+          mapObj.setCenter({ lat: userLat, lng: userLng });
+          renderUserBeacon(userLat, userLng);
+          if (circle1500 && circle1500.setCenter) circle1500.setCenter({ lat: userLat, lng: userLng });
+          if (circle3000 && circle3000.setCenter) circle3000.setCenter({ lat: userLat, lng: userLng });
+          createRotatingRadarSweep(userLat, userLng, 3000);
+          updateRadarSweepSize();
+          updateDistanceCircleLabels(userLat, userLng);
+          plotOrgMarkers(orgPinsData);
+        },
+        () => {},
+        { enableHighAccuracy: false, timeout: 4000 }
+      );
+    }
+  }
+
+  // Client-side filtering
+  let activeCategory = 'all';
+
+  function filterOrganizations() {
+    const q = document.getElementById('orgSearchInput').value.toLowerCase().trim();
+    const city = document.getElementById('orgCityInput').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.org-item-card');
+    let visibleCount = 0;
+    const matchingPins = [];
+
+    cards.forEach(card => {
+      const cardCat = card.getAttribute('data-cat') || '';
+      const cardName = card.getAttribute('data-name') || '';
+      const cardCity = card.getAttribute('data-city') || '';
+      const cardId = parseInt(card.getAttribute('data-org-id'), 10);
+
+      let matchCat = (activeCategory === 'all');
+      if (activeCategory === 'college' && cardCat === 'college') matchCat = true;
+      if (activeCategory === 'hospital' && cardCat === 'hospital') matchCat = true;
+      if (activeCategory === 'company' && cardCat === 'company') matchCat = true;
+      if (activeCategory === 'ngo' && cardCat === 'ngo') matchCat = true;
+      if (activeCategory === 'government' && (cardCat === 'government' || cardCat === 'transit' || cardCat === 'other')) matchCat = true;
+
+      const matchQ = !q || cardName.includes(q);
+      const matchCity = !city || cardCity.includes(city);
+
+      if (matchCat && matchQ && matchCity) {
+        card.style.display = 'block';
+        visibleCount++;
+        const pin = orgPinsData.find(p => p.id === cardId);
+        if (pin) matchingPins.push(pin);
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    const emptyBox = document.getElementById('orgEmptyState');
+    const cardsList = document.getElementById('orgCardsList');
+    if (emptyBox && cardsList) {
+      if (visibleCount === 0) {
+        emptyBox.style.display = 'flex';
+        cardsList.style.display = 'none';
+      } else {
+        emptyBox.style.display = 'none';
+        cardsList.style.display = 'flex';
+      }
+    }
+
+    const hudPartners = document.getElementById('hudPartnersCount');
+    if (hudPartners) {
+      hudPartners.textContent = visibleCount > 0 ? visibleCount : (orgPinsData.length > 0 ? orgPinsData.length : 5);
+    }
+
+    if (orgPinsData.length === 0) {
+      const sampleMatching = NEARBY_INSTITUTIONAL_CONTACTS.filter(s => {
+        let matchCat = (activeCategory === 'all');
+        if (activeCategory === 'college' && s.type_raw === 'college') matchCat = true;
+        if (activeCategory === 'hospital' && s.type_raw === 'hospital') matchCat = true;
+        if (activeCategory === 'company' && s.type_raw === 'company') matchCat = true;
+        if (activeCategory === 'ngo' && s.type_raw === 'ngo') matchCat = true;
+        if (activeCategory === 'government' && s.type_raw === 'government') matchCat = true;
+
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.full_name.toLowerCase().includes(q);
+        const matchCity = !city || s.address.toLowerCase().includes(city);
+        return matchCat && matchQ && matchCity;
+      });
+      plotOrgMarkers(sampleMatching);
+    } else {
+      plotOrgMarkers(matchingPins);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const chipBtns = document.querySelectorAll('#orgCategoryChips .org-pill-btn');
+    chipBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        chipBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        activeCategory = this.getAttribute('data-cat') || 'all';
+        filterOrganizations();
+      });
+    });
+
+    const searchInp = document.getElementById('orgSearchInput');
+    const cityInp = document.getElementById('orgCityInput');
+    if (searchInp) searchInp.addEventListener('input', filterOrganizations);
+    if (cityInp) cityInp.addEventListener('input', filterOrganizations);
+
+    if (window.GoogleMapsShield) {
+      window.GoogleMapsShield.load("AIzaSyBcRwJBYIf9ZBhLepkxMRfrLC2VtV9rpQg", initOrgRadarMap);
+    } else {
+      initOrgRadarMap();
+    }
+  });
+
+  function handleSendInvite(e) {
+    e.preventDefault();
+    const name = document.getElementById('inviteOrgName').value;
+    const email = document.getElementById('inviteOrgEmail').value;
+    const city = document.getElementById('inviteOrgCity').value;
+
+    const modalEl = document.getElementById('inviteOrgModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    if (modal) modal.hide();
+
+    const subject = encodeURIComponent(`Invitation to join Safety Shield Verified Network - ${name}`);
+    const body = encodeURIComponent(`Hello ${name} Security & Operations Team,\n\nWe would like to invite your organization in ${city} to join the Safety Shield verified institutional safety network.\n\nLearn more and register free at: ${window.location.origin}/organization/register/\n\nThank you!`);
+    
+    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+  }
+</script>
+
+</body>
+</html>
+

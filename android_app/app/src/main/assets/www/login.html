@@ -3,18 +3,41 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#7A1F2B">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Sign In: Safety Shield</title>
   
+  <!-- Favicon & Touch Icons -->
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="static/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="static/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="static/images/apple-touch-icon.png">
+
   <!-- CSS Frameworks & Fonts -->
   <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <link href="vendor/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="vendor/leaflet.min.css" rel="stylesheet">
   <link href="static/css/main.css?v=5.2" rel="stylesheet">
+
+  <!-- Core Mapping Libraries (Loaded early in head so maps render with zero downtime) -->
+  <script src="vendor/leaflet.min.js"></script>
+  <script src="static/js/google-maps-shield.js?v=6.0"></script>
+  <script>
+    window.WS_HOST = "";
+    // Early Google Maps Platform Auth Failure Interceptor
+    window.gm_authFailure = function() {
+        console.warn('[Global Map Shield] Google Maps authentication rejected. Enforcing instant Leaflet failover.');
+        window.googleMapsAuthFailed = true;
+        try { sessionStorage.setItem('gmp_auth_failed', '1'); } catch(e){}
+        if (window.GoogleMapsShield && window.GoogleMapsShield.failoverAllMapsToLeaflet) {
+            window.GoogleMapsShield.failoverAllMapsToLeaflet();
+        }
+    };
+  </script>
 
   
 <style>
@@ -68,21 +91,31 @@
   }
 </style>
 
-  <script>
-    window.WS_HOST = "";
-  </script>
+  <style>
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 99999;
+      background: #7a1424; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.22);
+    }
+    .skip-link:focus { left: 14px; outline: 3px solid #D9A441; outline-offset: 2px; }
+    .navbar { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.94) !important; border-bottom: 1px solid #f0e4e2; }
+  </style>
 
 <script>
   window.IS_NATIVE_ANDROID_APP = true;
-  window.DEFAULT_API_HOST = "http://192.168.4.31:8000";
+  window.DEFAULT_API_HOST = "https://women-safety-shield.onrender.com";
 
   // Native shake trigger listener from HardwareShakeDetector
   window.onNativeShakeDetected = function() {
-    console.log("Hardware shake received in webview!");
-    if (typeof openSosModal === 'function') {
-      openSosModal('shake');
-    } else if (typeof enterSamePageEmergencyMode === 'function') {
-      enterSamePageEmergencyMode();
+    console.log("Hardware shake received in Safety Shield WebView!");
+    if (typeof triggerSOS === 'function') {
+      triggerSOS('shake');
+      return;
+    }
+    var sosEl = document.getElementById('sos') || document.getElementById('sosButton');
+    if (sosEl) {
+      sosEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      sosEl.focus();
     }
   };
 
@@ -121,6 +154,7 @@
 
 </head>
 <body class="d-flex flex-column min-vh-100">
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
 <!-- NAV -->
 <nav class="navbar navbar-expand-lg sticky-top" id="mainNav">
@@ -138,7 +172,7 @@
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
         <!-- 1. Home -->
         <li class="nav-item">
-          <a class="nav-link" href="index.html">
+          <a class="nav-link " href="index.html" >
             <i class="bi bi-house-door me-1"></i>Home
           </a>
         </li>
@@ -146,14 +180,14 @@
         
         <!-- 2. How It Works -->
         <li class="nav-item">
-          <a class="nav-link" href="how_it_works.html">
+          <a class="nav-link " href="how_it_works.html" >
             <i class="bi bi-compass me-1"></i>How It Works
           </a>
         </li>
 
         <!-- 3. Permissions -->
         <li class="nav-item">
-          <a class="nav-link" href="permissions.html">
+          <a class="nav-link " href="permissions.html" >
             <i class="bi bi-shield-check me-1"></i>Permissions
           </a>
         </li>
@@ -161,28 +195,28 @@
 
         <!-- 3. AI Safe Routes & Map -->
         <li class="nav-item">
-          <a class="nav-link" href="safe_routes_compare.html">
+          <a class="nav-link " href="safe_routes_compare.html" >
             <i class="bi bi-signpost-split me-1"></i>AI Safe Routes &amp; Map
           </a>
         </li>
 
         <!-- 4. Local Resident -->
         <li class="nav-item">
-          <a class="nav-link" href="guardians_list.html">
+          <a class="nav-link " href="guardians_list.html" >
             <i class="bi bi-people me-1"></i>Local Resident
           </a>
         </li>
 
         <!-- 5. Organizations -->
         <li class="nav-item">
-          <a class="nav-link" href="/organization/">
+          <a class="nav-link " href="organization_list.html" >
             <i class="bi bi-building me-1"></i>Organizations
           </a>
         </li>
 
         <!-- 6. Trusted Contacts -->
         <li class="nav-item">
-          <a class="nav-link" href="/community/trusted-contacts/">
+          <a class="nav-link " href="/community/trusted-contacts/" >
             <i class="bi bi-person-heart me-1"></i>Trusted Contacts
           </a>
         </li>
@@ -192,18 +226,21 @@
         
         <!-- Unauthenticated links -->
         <li class="nav-item">
-          <a class="nav-link fw-semibold" href="login.html">
+          <a class="nav-link fw-semibold active" href="login.html" aria-current="page">
             <i class="bi bi-box-arrow-in-right me-1"></i>Log in
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link fw-semibold" href="register.html">
+          <a class="nav-link fw-semibold " href="register.html" >
             <i class="bi bi-person-plus me-1"></i>Register
           </a>
         </li>
-        <li class="nav-item ms-lg-2 me-1 me-xl-2 mt-2 mt-lg-0">
-          <a class="btn-nav-sos" href="/emergency/sos/">
-            <i class="bi bi-broadcast"></i> SOS Active
+        <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex align-items-center gap-2">
+          <a class="btn-nav-112" href="tel:112" title="Direct call National Emergency 112">
+            <i class="bi bi-telephone-fill" aria-hidden="true"></i> 112
+          </a>
+          <a class="btn-nav-sos" href="/emergency/sos/" >
+            <i class="bi bi-broadcast" aria-hidden="true"></i> SOS Active
           </a>
         </li>
         
@@ -218,7 +255,7 @@
 </div>
 
 <!-- Main Content Block -->
-<main class="flex-grow-1">
+<main class="flex-grow-1" id="main-content" tabindex="-1">
   
 <div class="container my-4 my-md-5">
     <div class="row g-4 align-items-stretch">
@@ -316,7 +353,7 @@
                 </div>
 
                 <form method="post" autocomplete="on">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="7KsAYInQMzWhvfTfMy75YOI7g6rSKyPbF2u7sYKvsNQANOOGp30na7mVtcQxtDxA">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="Szkx7PJPbiDL0RoHgtsQrTKI7X6wOc2gJnTi2CdOc8ByZSNFZ8oBaq1wBqLk8gaZ">
                     <div class="mb-3">
                         <label class="form-label fw-semibold small text-muted">USERNAME</label>
                         <div class="input-group">
@@ -401,7 +438,7 @@ function togglePassword() {
         <h6 style="color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;" class="mb-3">Safety Services</h6>
         <p class="mb-2"><a href="safe_routes_compare.html" class="text-decoration-none hover-underline"><i class="bi bi-signpost-split me-1 text-danger"></i>Safe Routes &amp; Map</a></p>
         <p class="mb-2"><a href="guardians_list.html" class="text-decoration-none hover-underline"><i class="bi bi-people me-1 text-success"></i>Local Residents</a></p>
-        <p class="mb-2"><a href="/organization/" class="text-decoration-none hover-underline"><i class="bi bi-building me-1 text-warning"></i>Organizations</a></p>
+        <p class="mb-2"><a href="organization_list.html" class="text-decoration-none hover-underline"><i class="bi bi-building me-1 text-warning"></i>Organizations</a></p>
         <p class="mb-2"><a href="/community/trusted-contacts/" class="text-decoration-none hover-underline"><i class="bi bi-person-heart me-1 text-danger"></i>Trusted Circle</a></p>
         <p class="mb-2"><a href="how_it_works.html" class="text-decoration-none hover-underline"><i class="bi bi-compass me-1 text-info"></i>How It Works (Tour)</a></p>
         <p class="mb-2"><a href="/verification/status/" class="text-decoration-none hover-underline"><i class="bi bi-shield-check me-1 text-success"></i>Identity Verification</a></p>
@@ -413,8 +450,9 @@ function togglePassword() {
         <p class="mb-2"><a href="/emergency/sos/" style="color:#fff;" class="text-decoration-none fw-semibold"><i class="bi bi-broadcast text-danger me-1"></i>Emergency SOS Trigger</a></p>
         <p class="mb-2"><a href="guardians_list.html" class="text-decoration-none hover-underline"><i class="bi bi-person-walking me-1"></i>Request Safe Walk Escort</a></p>
         <p class="mb-2"><a href="/community/trusted-contacts/" class="text-decoration-none hover-underline"><i class="bi bi-geo-alt-fill me-1"></i>"I Reached Safely" Check-in</a></p>
-        <p class="mb-2"><a href="/organization/register/" class="text-decoration-none hover-underline"><i class="bi bi-shield-plus me-1"></i>Campus Partner Signup</a></p>
+        <p class="mb-2"><a href="/organizations/register/" class="text-decoration-none hover-underline"><i class="bi bi-shield-plus me-1"></i>Campus Partner Signup</a></p>
         <p class="mb-2"><a href="/local-residents/register/" class="text-decoration-none hover-underline"><i class="bi bi-person-badge me-1"></i>Become Local Guardian</a></p>
+        <p class="mb-2"><a href="/download/apk/" style="color:#fff;" class="text-decoration-none fw-semibold"><i class="bi bi-android2 text-success me-1"></i>Download Android App (.apk)</a></p>
         
         
       </div>
@@ -432,15 +470,21 @@ function togglePassword() {
           <i class="bi bi-shield-check text-success fs-5"></i>
           <span class="small text-white-50" style="font-size:0.78rem;">Aadhaar &amp; PAN statutory verification standards</span>
         </div>
+        <div class="mt-3 pt-2 border-top" style="border-color:#423934 !important;">
+          <p class="mb-1"><a href="privacy.html" class="text-white-50 text-decoration-none hover-underline"><i class="bi bi-shield-lock me-1"></i>Privacy Policy</a></p>
+          <p class="mb-0"><a href="/terms/" class="text-white-50 text-decoration-none hover-underline"><i class="bi bi-file-earmark-text me-1"></i>Terms &amp; Conditions</a></p>
+        </div>
       </div>
     </div>
 
     <!-- Bottom Bar -->
     <div class="footer-bottom d-flex justify-content-between align-items-center flex-wrap gap-2 pt-3 mt-4 border-top" style="border-color:#423934 !important; font-size:0.82rem; color:#9a8f8a;">
       <div>© 2026 Safety Shield: Team Shield Matrix. All rights reserved. Help finds you, from every direction.</div>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <a href="privacy.html" class="text-white-50 text-decoration-none">Privacy Policy</a>
+        <span class="text-white-50">&bull;</span>
+        <a href="/terms/" class="text-white-50 text-decoration-none">Terms and Conditions</a>
         <span class="badge bg-dark border border-secondary text-white-50 px-2 py-1">ERSS 112 Integrated</span>
-        <span>Emergency Dispatch Protocol v2.5</span>
       </div>
     </div>
   </div>
@@ -449,40 +493,38 @@ function togglePassword() {
 <!-- Native Mobile App Bottom Navigation Dock (Visible on Mobile/Phones) -->
 <nav class="mobile-app-bottom-nav d-md-none" aria-label="Mobile Application Navigation">
   <div class="mobile-nav-container">
-    <a href="index.html" class="mobile-nav-item ">
-      <i class="bi bi-house-door-fill"></i>
+    <a href="index.html" class="mobile-nav-item " >
+      <i class="bi bi-house-door-fill" aria-hidden="true"></i>
       <span>Home</span>
     </a>
-    <a href="safe_routes_compare.html" class="mobile-nav-item ">
-      <i class="bi bi-compass-fill"></i>
+    <a href="safe_routes_compare.html" class="mobile-nav-item " >
+      <i class="bi bi-compass-fill" aria-hidden="true"></i>
       <span>Routes</span>
     </a>
-    <a href="/#giantSosDial" onclick="triggerMobileSosNav(event)" class="mobile-nav-item mobile-nav-sos" aria-label="Trigger Emergency SOS">
+    <a href="/emergency/sos/" onclick="triggerMobileSosNav(event)" class="mobile-nav-item mobile-nav-sos " aria-label="Trigger Emergency SOS">
       <div class="mobile-sos-circle">
-        <i class="bi bi-broadcast"></i>
+        <i class="bi bi-broadcast" aria-hidden="true"></i>
       </div>
       <span>SOS</span>
     </a>
-    <a href="guardians_list.html" class="mobile-nav-item ">
-      <i class="bi bi-shield-shaded"></i>
-      <span>Guardians</span>
+    <a href="guardians_list.html" class="mobile-nav-item " >
+      <i class="bi bi-shield-shaded" aria-hidden="true"></i>
+      <span>Citizens</span>
     </a>
-    <a href="login.html" class="mobile-nav-item active">
-      <i class="bi bi-person-fill"></i>
-      <span>Account</span>
+    <a href="login.html" class="mobile-nav-item active" aria-current="page">
+      <i class="bi bi-person-fill" aria-hidden="true"></i>
+      <span>Log in</span>
     </a>
   </div>
 </nav>
 
 <script>
 function triggerMobileSosNav(e) {
-  if (typeof openSosModal === 'function') {
+  const homeSosBtn = document.getElementById('sos') || document.getElementById('sosButton');
+  if (homeSosBtn) {
     e.preventDefault();
-    openSosModal('mobile_dock');
-    return false;
-  } else if (typeof enterSamePageEmergencyMode === 'function') {
-    e.preventDefault();
-    enterSamePageEmergencyMode();
+    homeSosBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    homeSosBtn.focus();
     return false;
   }
 }
@@ -523,7 +565,7 @@ function triggerMobileSosNav(e) {
             <div class="carousel-item active p-4 p-md-5 text-center">
               <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle" 
                    style="width:96px; height:96px; background:linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border:2px solid #fecaca; box-shadow:0 8px 24px rgba(220,38,38,0.15);">
-                <span style="font-size:3.2rem;">🛡️</span>
+                <span style="font-size:3.2rem;"><i class="bi bi-shield-fill-check text-primary me-1"></i></span>
               </div>
               <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-2 fw-semibold mb-2" style="font-size:0.75rem;">SCREEN 1 OF 4</span>
               <h3 class="fw-bold mb-2" style="color:var(--maroon); font-family:'Plus Jakarta Sans',sans-serif;">Stay Protected</h3>
@@ -548,7 +590,7 @@ function triggerMobileSosNav(e) {
             <div class="carousel-item p-4 p-md-5 text-center">
               <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle" 
                    style="width:96px; height:96px; background:linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border:2px solid #fecdd3; box-shadow:0 8px 24px rgba(225,29,72,0.18);">
-                <span style="font-size:3.2rem;">🆘</span>
+                <span style="font-size:3.2rem;"><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i></span>
               </div>
               <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-2 fw-semibold mb-2" style="font-size:0.75rem;">SCREEN 2 OF 4</span>
               <h3 class="fw-bold mb-2" style="color:var(--maroon); font-family:'Plus Jakarta Sans',sans-serif;">One Tap Emergency Assistance</h3>
@@ -569,7 +611,7 @@ function triggerMobileSosNav(e) {
             <div class="carousel-item p-4 p-md-5 text-center">
               <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle" 
                    style="width:96px; height:96px; background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:2px solid #bfdbfe; box-shadow:0 8px 24px rgba(37,99,235,0.15);">
-                <span style="font-size:3.2rem;">📍</span>
+                <span style="font-size:3.2rem;"><i class="bi bi-geo-alt-fill me-1"></i></span>
               </div>
               <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-2 fw-semibold mb-2" style="font-size:0.75rem;">SCREEN 3 OF 4</span>
               <h3 class="fw-bold mb-2" style="color:var(--navy); font-family:'Plus Jakarta Sans',sans-serif;">Know Who Is Around You</h3>
@@ -591,7 +633,7 @@ function triggerMobileSosNav(e) {
             <div class="carousel-item p-4 p-md-5 text-center">
               <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle" 
                    style="width:96px; height:96px; background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border:2px solid #bbf7d0; box-shadow:0 8px 24px rgba(22,163,74,0.15);">
-                <span style="font-size:3.2rem;">🤝</span>
+                <span style="font-size:3.2rem;"><i class="bi bi-person-heart me-1"></i></span>
               </div>
               <span class="badge bg-success-subtle text-success px-3 py-1 rounded-2 fw-semibold mb-2" style="font-size:0.75rem;">SCREEN 4 OF 4</span>
               <h3 class="fw-bold mb-2" style="color:#14532d; font-family:'Plus Jakarta Sans',sans-serif;">Verified &amp; Trusted Community</h3>
@@ -604,9 +646,9 @@ function triggerMobileSosNav(e) {
                 responsible community standards, and strict privacy protection.
               </p>
               <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
-                <span class="badge bg-light text-dark border px-2 py-1">🛡️ Identity Verified</span>
-                <span class="badge bg-light text-dark border px-2 py-1">✓ Verified Community Member</span>
-                <span class="badge bg-light text-dark border px-2 py-1">✓ Secure Account</span>
+                <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-shield-fill-check text-primary me-1"></i> Identity Verified</span>
+                <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-check-lg text-success me-1"></i> Verified Community Member</span>
+                <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-check-lg text-success me-1"></i> Secure Account</span>
               </div>
             </div>
 
@@ -722,8 +764,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <!-- Scripts -->
 <script src="vendor/bootstrap.bundle.min.js"></script>
-<script src="vendor/leaflet.min.js"></script>
 <script src="static/js/main.js"></script>
+
 
 </body>
 </html>

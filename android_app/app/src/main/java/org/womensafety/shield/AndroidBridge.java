@@ -68,7 +68,7 @@ public class AndroidBridge {
 
     @JavascriptInterface
     public String getAppVersion() {
-        return "2.5.0-Native-Shield";
+        return "4.0.0-SafetyShield-APK";
     }
 
     @JavascriptInterface
@@ -147,6 +147,6 @@ public class AndroidBridge {
     public void triggerNativeEmergency(double lat, double lng) {
         panicVibrate();
         playSiren();
-        showToast("DISTRESS TRANSMITTED VIA SHIELD APK (Lat: " + lat + ", Lng: " + lng + ")");
+        showToast("DISTRESS TRANSMITTED VIA SAFETY SHIELD APP (Lat: " + lat + ", Lng: " + lng + ")");
     }
 }

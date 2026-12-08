@@ -274,6 +274,7 @@
         <p class="mb-2"><a href="{% url 'trusted_contacts' %}" class="text-decoration-none hover-underline"><i class="bi bi-geo-alt-fill me-1"></i>"I Reached Safely" Check-in</a></p>
         <p class="mb-2"><a href="{% url 'org_register' %}" class="text-decoration-none hover-underline"><i class="bi bi-shield-plus me-1"></i>Campus Partner Signup</a></p>
         <p class="mb-2"><a href="{% url 'resident_register' %}" class="text-decoration-none hover-underline"><i class="bi bi-person-badge me-1"></i>Become Local Guardian</a></p>
+        <p class="mb-2"><a href="{% url 'download_apk' %}" style="color:#fff;" class="text-decoration-none fw-semibold"><i class="bi bi-android2 text-success me-1"></i>Download Android App (.apk)</a></p>
         {% if user.role == 'police' or user.is_staff or user.is_superuser %}
         <p class="mb-2"><a href="{% url 'police_portal' %}" style="color:#60a5fa;" class="text-decoration-none fw-semibold"><i class="bi bi-shield-shaded me-1"></i>Police &amp; Gov Portal</a></p>
         {% endif %}

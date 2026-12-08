@@ -182,13 +182,13 @@
       {% if is_victim and emergency.status != 'CLOSED' %}
       <div class="p-3 rounded-3 border small mt-2" style="background:#f5fbf8;border-color:#bce3cf !important;">
         <div class="fw-bold text-success mb-1"><i class="bi bi-heart-pulse-fill me-1" aria-hidden="true"></i>Calm Action Steps While Help Is Coming:</div>
-        {% if emergency.triage_category == 'MEDICAL_HEALTH' %}
+        {% if emergency.emergency_type == 'medical_emergency' %}
         <div class="text-dark">Stay seated or lying comfortably. Unlock your nearest entry door if safely reachable and keep your phone speaker on for Ambulance 108 / responders.</div>
-        {% elif emergency.triage_category == 'FIRE_HAZARD' %}
+        {% elif emergency.emergency_type == 'fire_gas_collapse' or emergency.emergency_type == 'disaster_mass_hazard' %}
         <div class="text-dark">Stay low below smoke, do not use elevators, move away from gas/flames toward open air, and alert neighbors if safe while Fire Rescue 101 arrives.</div>
-        {% elif emergency.triage_category == 'ROAD_ACCIDENT' %}
+        {% elif emergency.emergency_type == 'road_accident' %}
         <div class="text-dark">If safe to move, step off the active road lane and turn on hazard lights. Ambulance 108 and Police 112 have your live coordinates.</div>
-        {% elif emergency.triage_category == 'DOMESTIC_ABUSE' %}
+        {% elif emergency.emergency_type == 'domestic_violence' %}
         <div class="text-dark">Move toward a room with an exit or step outside toward public visibility or a Safe Haven if possible. Call Women Helpline 181 or Police 112 directly if you can speak safely.</div>
         {% else %}
         <div class="text-dark">Move toward a well-lit public space, shop, or verified Campus Safe Haven if possible. Keep your screen awake so live GPS guides Police 112 and nearby helpers.</div>

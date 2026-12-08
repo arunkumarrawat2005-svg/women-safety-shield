@@ -211,3 +211,45 @@ class DualProcessTriageTests(TestCase):
         ]:
             r = self.client.get(url)
             self.assertEqual(r.status_code, 200, f"GET {url} failed with {r.status_code}")
+
+    def test_rest_api_sos_parity_and_resident_choice(self):
+        self.client.force_login(self.victim)
+        res = self.client.post(
+            '/api/emergency/create/',
+            {
+                'latitude': 28.4744,
+                'longitude': 77.5039,
+                'trigger_type': 'shake',
+                'description': 'Chest pain and dizziness near hostel gate',
+            },
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 201)
+        data = res.json()
+        self.assertTrue(data.get('success'))
+        self.assertIn('emergency_id', data)
+        self.assertIn('track_url', data)
+        self.assertEqual(data['triage']['emergency_type'], 'medical_emergency')
+        self.assertEqual(data['triage']['lead_department'], 'ambulance_medical')
+
+        em_id = data['emergency_id']
+        detail = self.client.get(f'/api/emergency/{em_id}/')
+        self.assertEqual(detail.status_code, 200)
+        self.assertTrue(detail.json().get('system2_brief'))
+
+        # Resident uses matching REST API endpoint for Informed Choice
+        self.client.force_login(self.resident_user)
+        choice_res = self.client.post(
+            f'/api/emergency/{em_id}/resident-choice/',
+            {'choice': 'first_aid'},
+            content_type='application/json',
+        )
+        self.assertEqual(choice_res.status_code, 200)
+        self.assertEqual(choice_res.json().get('choice'), 'first_aid')
+
+    def test_download_apk_endpoint(self):
+        res = self.client.get(reverse('download_apk'))
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('safety-shield.apk', res.headers.get('Content-Disposition', ''))
+        if hasattr(res, 'close'):
+            res.close()
