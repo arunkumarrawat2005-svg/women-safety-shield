@@ -7,13 +7,13 @@ from PIL import Image, ExifTags
 
 class DocumentVerificationAssistant:
     """
-    Document Verification Assistant for Women Safety Shield's Local Resident Network.
+    Document Verification Assistant for Safety Shield's Local Resident Network.
     Assesses whether a person's identity submission is genuine, ambiguous, or fraudulent.
     Only recommends approval, requests manual review, or flags auto-rejection.
     Human administrators make the final decision.
     """
 
-    SYSTEM_PROMPT = """You are a document verification assistant for Women Safety Shield's
+    SYSTEM_PROMPT = """You are a document verification assistant for Safety Shield's
 Local Resident Network. Your job is to assess whether a person's identity
 submission is genuine, ambiguous, or fraudulent, you do NOT make the
 final approval decision. Only a human admin can approve. You may only

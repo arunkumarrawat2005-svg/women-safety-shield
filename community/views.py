@@ -165,7 +165,7 @@ def test_trusted_contact(request, pk):
         Notification.objects.create(
             recipient=contact.contact,
             title='🧪 Circle Drill: Test Safety Ping',
-            message=f'{user_name} conducted a Women Safety Shield connection drill. All emergency systems nominal.',
+            message=f'{user_name} conducted a Safety Shield connection drill. All emergency systems nominal.',
             notif_type='info'
         )
 
@@ -174,7 +174,7 @@ def test_trusted_contact(request, pk):
     if phone:
         trigger_twilio_call_or_sms(
             phone,
-            f"[TEST ALERT] Women Safety Shield drill test from {user_name}. Everything is OK. No action required."
+            f"[TEST ALERT] Safety Shield drill test from {user_name}. Everything is OK. No action required."
         )
 
     messages.success(request, f'🧪 Safety drill ping sent to {contact.display_name}! Connection verified.')
@@ -207,7 +207,7 @@ def send_safe_checkin(request):
             sent_count += 1
         phone = tc.display_phone
         if phone and tc.alert_sms:
-            trigger_twilio_call_or_sms(phone, f"[SAFE CHECK-IN] Women Safety Shield: {user_name} sent a safe arrival check-in: '{body}'")
+            trigger_twilio_call_or_sms(phone, f"[SAFE CHECK-IN] Safety Shield: {user_name} sent a safe arrival check-in: '{body}'")
             if not tc.contact:
                 sent_count += 1
 

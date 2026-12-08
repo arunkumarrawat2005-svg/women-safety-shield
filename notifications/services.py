@@ -159,7 +159,7 @@ class NotificationService:
         if user.phone:
             trigger_twilio_call_or_sms(
                 user.phone,
-                f"URGENT: Emergency #{emergency.id} near your location requires immediate response. Open Women Safety Shield app to accept."
+                f"URGENT: Emergency #{emergency.id} near your location requires immediate response. Open Safety Shield app to accept."
             )
 
     @staticmethod

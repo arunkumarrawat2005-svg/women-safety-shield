@@ -14,7 +14,7 @@ def _geocode_local_query(query, bias_lat, bias_lng):
             f"https://nominatim.openstreetmap.org/search?format=json&q={urllib.parse.quote(query)}"
             f"&viewbox={bias_lng-0.4},{bias_lat+0.4},{bias_lng+0.4},{bias_lat-0.4}&bounded=0&limit=1"
         )
-        req = urllib.request.Request(url, headers={'User-Agent': 'WomenSafetyShield/2.0'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'SafetyShield/3.0'})
         with urllib.request.urlopen(req, timeout=3.5) as res:
             data = json.loads(res.read().decode())
             if data and len(data) > 0:

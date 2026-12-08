@@ -204,5 +204,5 @@ def proxy_call_relay_view(request, sos_id):
         'relay_number': record.get_masked_phone() if record else "+91 1800-744-353",
         'session_id': f"RELAY-SOS{emergency.id}",
         'masked_responder': masked_info['name'] if masked_info else 'Verified Responder',
-        'notice': 'Your real phone number is masked through the Women Safety Shield Secure Voice Relay.',
+        'notice': 'Your real phone number is masked through the Safety Shield Secure Voice Relay.',
     })

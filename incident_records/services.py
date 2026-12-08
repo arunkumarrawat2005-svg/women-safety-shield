@@ -119,7 +119,7 @@ class IncidentRecordService:
             'timestamp': timezone.now().isoformat(),
             'certificate_notice': (
                 f"OFFICIAL PLATFORM DISPATCH: {responder.full_name} is an authorized, verified "
-                f"responder dispatched by Women Safety Shield at {record.acknowledged_at.strftime('%Y-%m-%d %H:%M:%S')}."
+                f"responder dispatched by Safety Shield at {record.acknowledged_at.strftime('%Y-%m-%d %H:%M:%S')}."
             )
         }
 

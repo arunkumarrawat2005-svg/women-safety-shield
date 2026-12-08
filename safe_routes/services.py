@@ -90,7 +90,7 @@ class SafeRouteService:
             f"{start_lng},{start_lat};{end_lng},{end_lat}?"
             "overview=full&geometries=geojson&steps=true&alternatives=true"
         )
-        req = urllib.request.Request(url, headers={'User-Agent': 'WomenSafetyShield/2.0'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'SafetyShield/3.0'})
         try:
             with urllib.request.urlopen(req, timeout=4.0) as res:
                 data = json.loads(res.read().decode())

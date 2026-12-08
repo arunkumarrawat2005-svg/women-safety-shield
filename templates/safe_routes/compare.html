@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}AI Safe Routes - Women Safety Shield{% endblock %}
+{% block title %}AI Safe Routes - Safety Shield{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -2038,7 +2038,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.shareSafeRoute = function(routeName, dist, score) {
         const source = document.getElementById('source_input').value || "Current Location";
         const dest = document.getElementById('dest_input').value || "Destination";
-        const msg = `[Women Safety Shield] I am traveling via AI Safe Route: ${routeName}.\nFrom: ${source}\nTo: ${dest}\nSafety Score: ${score}/10 | Distance: ${dist} km\nTrack route: ${window.location.href}`;
+        const msg = `[Safety Shield] I am traveling via AI Safe Route: ${routeName}.\nFrom: ${source}\nTo: ${dest}\nSafety Score: ${score}/10 | Distance: ${dist} km\nTrack route: ${window.location.href}`;
         document.getElementById('shareText').value = msg;
         document.getElementById('whatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
         const modal = new bootstrap.Modal(document.getElementById('shareRouteModal'));

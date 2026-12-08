@@ -1,5 +1,5 @@
 /**
- * Women Safety Shield - Global Google Maps Platform Integration Library
+ * Safety Shield - Global Google Maps Platform Integration Library
  * Provides standard, unified Google Maps mapping across all features:
  * - SOS Emergency Map (Same-Page in-place emergency background map)
  * - Victim Distress Marker & 3 km Emergency Assistance Zone Radius

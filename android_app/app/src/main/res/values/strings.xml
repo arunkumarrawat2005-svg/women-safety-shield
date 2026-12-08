@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Women Safety Shield</string>
+    <string name="app_name">Safety Shield</string>
     <string name="action_retry">Retry Connection</string>
     <string name="offline_title">Offline Emergency Console</string>
     <string name="offline_subtitle">No internet detected. Native hardware SOS &amp; emergency dialing remain 100% active.</string>

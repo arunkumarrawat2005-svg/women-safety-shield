@@ -1,5 +1,5 @@
 /**
- * Women Safety Shield - Shared Nearby Users Map Helper
+ * Safety Shield - Shared Nearby Users Map Helper
  * Implements consistent victim marker, 3 km assistance zone radius,
  * and nearby available-user dots/markers with demo simulation across all maps.
  */

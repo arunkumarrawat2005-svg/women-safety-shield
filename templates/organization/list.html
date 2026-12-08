@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Verified Organization Network &amp; Safe Havens - Women Safety Shield{% endblock %}
+{% block title %}Verified Organization Network &amp; Safe Havens - Safety Shield{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -1233,7 +1233,7 @@
       </div>
       <div class="modal-body">
         <p class="small text-muted mb-3">
-          Know a college, hospital, NGO, or corporate workplace that should join the Women Safety Shield Network? Share an invitation directly with their security &amp; safety team!
+          Know a college, hospital, NGO, or corporate workplace that should join the Safety Shield Network? Share an invitation directly with their security &amp; safety team!
         </p>
         <form onsubmit="handleSendInvite(event);">
           <div class="mb-3">
@@ -1802,8 +1802,8 @@
     const modal = bootstrap.Modal.getInstance(modalEl);
     if (modal) modal.hide();
 
-    const subject = encodeURIComponent(`Invitation to join Women Safety Shield Verified Network - ${name}`);
-    const body = encodeURIComponent(`Hello ${name} Security & Operations Team,\n\nWe would like to invite your organization in ${city} to join the Women Safety Shield verified institutional safety network.\n\nLearn more and register free at: ${window.location.origin}/organization/register/\n\nThank you!`);
+    const subject = encodeURIComponent(`Invitation to join Safety Shield Verified Network - ${name}`);
+    const body = encodeURIComponent(`Hello ${name} Security & Operations Team,\n\nWe would like to invite your organization in ${city} to join the Safety Shield verified institutional safety network.\n\nLearn more and register free at: ${window.location.origin}/organization/register/\n\nThank you!`);
     
     window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
   }

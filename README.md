@@ -1,4 +1,4 @@
-# 🛡️ Women Safety Shield
+# 🛡️ Safety Shield
 
 **A Production-Level Intelligent Women Safety Ecosystem**
 
@@ -64,7 +64,7 @@ Built with Django, Django REST Framework, Django Channels (WebSockets), and Leaf
 ## 🗂️ Project Structure
 
 ```
-women_safety_shield/
+safety_shield/
 ├── accounts/           # Custom user model, auth, JWT
 ├── emergency/          # SOS system, emergency management
 ├── tracking/           # Live location WebSocket
@@ -81,7 +81,7 @@ women_safety_shield/
 │   └── js/main.js
 ├── manage.py
 ├── requirements.txt
-└── women_safety_shield/
+└── safety_shield/
     ├── settings.py
     ├── urls.py
     ├── asgi.py         # Channels/WebSocket support
@@ -96,7 +96,7 @@ women_safety_shield/
 
 ```bash
 git clone <repo-url>
-cd women_safety_shield
+cd safety_shield
 
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
@@ -170,7 +170,7 @@ python manage.py runserver
 
 For **ASGI (WebSockets)**:
 ```bash
-daphne -p 8000 women_safety_shield.asgi:application
+daphne -p 8000 safety_shield.asgi:application
 ```
 
 ---
@@ -342,8 +342,8 @@ ORDER BY ST_Distance(location, ST_MakePoint(lng, lat));
 
 ```bash
 # Gunicorn + Daphne
-gunicorn women_safety_shield.wsgi:application --bind 0.0.0.0:8000 &
-daphne -b 0.0.0.0 -p 8001 women_safety_shield.asgi:application &
+gunicorn safety_shield.wsgi:application --bind 0.0.0.0:8000 &
+daphne -b 0.0.0.0 -p 8001 safety_shield.asgi:application &
 
 # Nginx config
 location / { proxy_pass http://127.0.0.1:8000; }
@@ -380,4 +380,4 @@ This is a production-quality safety platform. Contributions welcome for:
 
 ---
 
-*Built with ❤️ for women's safety ,  Women Safety Shield © 2024*
+*Built with ❤️ for women's safety ,  Safety Shield © 2024*

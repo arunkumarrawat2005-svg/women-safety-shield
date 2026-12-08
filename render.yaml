@@ -8,7 +8,7 @@ services:
     plan: free
     region: singapore # or oregon, frankfurt, ohio
     buildCommand: "./build.sh"
-    startCommand: "daphne --proxy-headers -b 0.0.0.0 -p $PORT women_safety_shield.women_safety_shield.asgi:application"
+    startCommand: "daphne --proxy-headers -b 0.0.0.0 -p $PORT safety_shield.asgi:application"
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9

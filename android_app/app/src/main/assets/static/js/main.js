@@ -1,4 +1,4 @@
-// Women Safety Shield - Main JS
+// Safety Shield - Main JS
 
 // Get user location
 function getUserLocation(callback) {

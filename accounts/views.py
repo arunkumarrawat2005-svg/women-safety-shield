@@ -195,6 +195,7 @@ def save_fcm_token(request):
 
 def download_apk_view(request):
     apk_candidates = [
+        os.path.join(settings.BASE_DIR, 'static', 'downloads', 'safety-shield.apk'),
         os.path.join(settings.BASE_DIR, 'static', 'downloads', 'women-safety-shield.apk'),
         os.path.join(settings.BASE_DIR, 'android_app', 'WomenSafetyShield.apk'),
     ]
@@ -211,7 +212,7 @@ def download_apk_view(request):
     response = FileResponse(
         open(apk_path, 'rb'),
         as_attachment=True,
-        filename='women-safety-shield.apk',
+        filename='safety-shield.apk',
         content_type='application/vnd.android.package-archive'
     )
     response['Content-Length'] = os.path.getsize(apk_path)
@@ -220,7 +221,7 @@ def download_apk_view(request):
 
 def manifest_view(request):
     manifest_data = {
-        "name": "Women Safety Shield",
+        "name": "Safety Shield",
         "short_name": "Safety Shield",
         "description": "Community-powered emergency response network with verified residents and automated police dispatch.",
         "start_url": "/",

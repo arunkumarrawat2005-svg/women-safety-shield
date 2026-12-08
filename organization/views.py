@@ -167,7 +167,7 @@ def org_register(request):
 
             messages.success(
                 request,
-                f'🎉 Welcome to Women Safety Shield! "{org.name}" has been registered successfully. '
+                f'🎉 Welcome to Safety Shield! "{org.name}" has been registered successfully. '
                 f'Your campus profile is live and pending admin verification.'
             )
             return redirect('org_dashboard')
