@@ -40,8 +40,18 @@
   </script>
 
   {% block extra_css %}{% endblock %}
+  <style>
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 99999;
+      background: #7a1424; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.22);
+    }
+    .skip-link:focus { left: 14px; outline: 3px solid #D9A441; outline-offset: 2px; }
+    .navbar { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.94) !important; border-bottom: 1px solid #f0e4e2; }
+  </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
 <!-- NAV -->
 <nav class="navbar navbar-expand-lg sticky-top" id="mainNav">
@@ -204,7 +214,7 @@
 </div>
 
 <!-- Main Content Block -->
-<main class="flex-grow-1">
+<main class="flex-grow-1" id="main-content" tabindex="-1">
   {% block content %}{% endblock %}
 </main>
 

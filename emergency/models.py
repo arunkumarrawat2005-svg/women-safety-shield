@@ -31,6 +31,23 @@ class Emergency(models.Model):
     closed_at = models.DateTimeField(null=True, blank=True)
     notified_contacts = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='notified_emergencies', blank=True)
 
+    # System 1 (Jev) & System 2 (Gemini 4 Hydrogen) Triage Fields
+    caller_original_text = models.TextField(blank=True, default='')
+    emergency_type = models.CharField(max_length=40, default='uncertain_general', db_index=True)
+    severity = models.CharField(
+        max_length=20,
+        choices=[('MEDIUM', 'Medium'), ('HIGH', 'High'), ('CRITICAL', 'Critical')],
+        default='CRITICAL',
+        db_index=True,
+    )
+    lead_department = models.CharField(max_length=40, default='police')
+    triage_confidence = models.FloatField(default=0.0)
+    human_review_required = models.BooleanField(default=False, db_index=True)
+    triage_engine = models.CharField(max_length=40, default='deterministic_fallback')
+    triage_latency_ms = models.IntegerField(default=0)
+    triage_payload = models.JSONField(default=dict, blank=True)
+    system2_brief = models.TextField(blank=True, default='')
+
     class Meta:
         ordering = ['-created_at']
 

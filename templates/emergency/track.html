@@ -48,6 +48,41 @@
     padding: 1rem;
     margin-bottom: 0.75rem;
 }
+.triage-card-shell {
+    background: #ffffff;
+    border: 1px solid #f0e4e2;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(122, 20, 36, 0.05);
+}
+.hazard-banner {
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    border: 1.5px solid #fecaca;
+    background: #fef2f2;
+}
+.hazard-banner.caution {
+    border-color: #fde68a;
+    background: #fffbeb;
+}
+.hazard-banner.safe {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+.choice-radio-option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+.choice-radio-option:has(input:checked) {
+    border-color: #7a1424;
+    background: #fff5f6;
+}
 </style>
 {% endblock %}
 
@@ -75,13 +110,126 @@
                 <i class="bi bi-check-circle me-1"></i>Close Emergency
             </a>
             {% endif %}
-            {% if request.user.role == 'guardian' and emergency.status == 'ACTIVE' %}
-            <a href="{% url 'accept_emergency' emergency.id %}" class="btn btn-success btn-sm">
-                <i class="bi bi-hand-thumbs-up me-1"></i>Accept &amp; Respond
+            {% if can_choose_resident_role and emergency.status == 'ACTIVE' %}
+            <a href="#residentChoiceSection" class="btn btn-success btn-sm">
+                <i class="bi bi-shield-check me-1"></i>Review Hazard &amp; Choose Role
             </a>
             {% endif %}
         </div>
     </div>
+
+    <!-- System 1 (Jev) & System 2 (Gemini 4) AI Triage & Multi-Department Routing Banner -->
+    <div class="triage-card-shell p-3 p-md-4 mb-3">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="badge bg-dark-subtle text-dark px-2 py-1 fw-bold">
+            <i class="bi bi-cpu-fill me-1"></i>System 1 ({{ emergency.triage_engine|default:"fast_rule" }} &bull; {{ emergency.triage_latency_ms|default:3 }} ms)
+          </span>
+          <span class="badge {% if emergency.severity == 'CRITICAL' %}bg-danger{% elif emergency.severity == 'HIGH' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %} px-2 py-1 fw-bold">
+            {{ emergency.severity|default:"CRITICAL" }}
+          </span>
+          <span class="badge bg-light text-dark border px-2 py-1">
+            {{ triage.category_label|default:"Emergency SOS" }} ({{ triage.confidence_pct|default:0 }}% conf)
+          </span>
+          {% if emergency.human_review_required %}
+          <span class="badge bg-warning text-dark px-2 py-1 fw-bold">
+            <i class="bi bi-person-exclamation me-1"></i>Human Dispatcher Review Flagged
+          </span>
+          {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-1">
+          {% for h in verified_helplines %}
+          <a href="tel:{{ h.public_helpline }}" class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-3">
+            <i class="bi bi-telephone-fill me-1"></i>{{ h.public_helpline }} &bull; {{ h.department_key|title }}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <p class="small text-dark mb-2">
+        <strong>Neutral Assessment:</strong> {{ triage.neutral_summary|default:emergency.description }}
+        {% if emergency.caller_original_text %}
+        <span class="text-muted">&bull; Caller reported: &ldquo;{{ emergency.caller_original_text }}&rdquo;</span>
+        {% endif %}
+      </p>
+
+      {% if system2_brief %}
+      <div class="p-3 rounded-3 bg-light border small mb-0">
+        <div class="fw-bold text-dark mb-1"><i class="bi bi-journal-medical text-danger me-1"></i>System 2 Control-Room &amp; Police Briefing (Non-Accusatory):</div>
+        <div class="text-secondary" style="line-height:1.55;">{{ system2_brief|linebreaksbr }}</div>
+      </div>
+      {% endif %}
+
+      {% if dispatcher_guidance %}
+      <div class="p-3 rounded-3 bg-warning-subtle border border-warning-subtle small mt-2">
+        <div class="fw-bold text-dark mb-1"><i class="bi bi-headset me-1"></i>Dispatcher Co-Pilot Guidance (Low Confidence / Silent SOS):</div>
+        <div class="text-dark" style="line-height:1.5;">{{ dispatcher_guidance|linebreaksbr }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if can_choose_resident_role %}
+    <!-- Local Resident Informed Consent & Safe Goal Card -->
+    <div id="residentChoiceSection" class="hazard-banner {% if triage.resident_risk_tier == 'SAFE_AID' or triage.resident_risk_tier == 'SAFE_ESCORT' %}safe{% elif triage.resident_risk_tier == 'HIGH_RISK_ATTACK' or triage.resident_risk_tier == 'CAUTIOUS_DOMESTIC' %}{% else %}caution{% endif %} mb-3 shadow-sm">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+        <div>
+          <span class="badge {% if triage.resident_risk_tier == 'SAFE_AID' or triage.resident_risk_tier == 'SAFE_ESCORT' %}bg-success{% elif triage.resident_risk_tier == 'HIGH_RISK_ATTACK' or triage.resident_risk_tier == 'CAUTIOUS_DOMESTIC' %}bg-danger{% else %}bg-warning text-dark{% endif %} mb-1">
+            {{ triage.resident_badge|default:"HAZARD DISCLOSURE — REVIEW BEFORE ACTING" }}
+          </span>
+          <h6 class="fw-bold text-dark mb-1">Local Resident Informed Choice &amp; Scene Safety</h6>
+        </div>
+        {% if resident_response and resident_response.responder_choice %}
+        <span class="badge bg-dark px-3 py-2">
+          Your Choice: {{ resident_response.get_responder_choice_display }}
+        </span>
+        {% endif %}
+      </div>
+      <p class="small text-dark mb-3">{{ triage.resident_safe_goal|default:"Proceed safely only if there is no active attacker or hazard. Choose your role or safely decline." }}</p>
+
+      {% if emergency.status == 'ACTIVE' or emergency.status == 'ACCEPTED' %}
+      <form method="POST" action="{% url 'resident_respond_choice' emergency.id %}">
+        {% csrf_token %}
+        <fieldset class="mb-2">
+          <legend class="small fw-bold text-dark mb-2">Select how you can safely respond (your safety comes first):</legend>
+          <div class="row g-2">
+            {% for val, label in triage.resident_allowed_choices %}
+            <div class="col-md-4">
+              <label class="choice-radio-option" for="choice_{{ val }}">
+                <input type="radio" name="choice" id="choice_{{ val }}" value="{{ val }}" {% if forloop.first %}checked{% endif %} required>
+                <span class="small fw-semibold text-dark">{{ label }}</span>
+              </label>
+            </div>
+            {% empty %}
+            <div class="col-md-4">
+              <label class="choice-radio-option" for="choice_witness_safe">
+                <input type="radio" name="choice" id="choice_witness_safe" value="witness_safe" checked required>
+                <span class="small fw-semibold text-dark">Witness Safely / Call 112</span>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <label class="choice-radio-option" for="choice_safe_haven">
+                <input type="radio" name="choice" id="choice_safe_haven" value="safe_haven_door" required>
+                <span class="small fw-semibold text-dark">Offer Locked Safe Haven</span>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <label class="choice-radio-option" for="choice_decline_unsafe">
+                <input type="radio" name="choice" id="choice_decline_unsafe" value="decline_unsafe" required>
+                <span class="small fw-semibold text-danger">Decline — Unsafe / Unavailable</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <div class="d-flex gap-2 flex-wrap align-items-center mt-2">
+          <label for="declined_reason" class="visually-hidden">Optional note or reason</label>
+          <input type="text" id="declined_reason" name="declined_reason" class="form-control form-control-sm" style="max-width:340px;" placeholder="Optional safety note (e.g., locked gate open / unable to reach)">
+          <button type="submit" class="btn btn-dark btn-sm fw-bold px-3">Confirm My Choice</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
 
     {% if not twilio_configured %}
     <div class="alert alert-warning border-0 shadow-sm rounded-3 p-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">

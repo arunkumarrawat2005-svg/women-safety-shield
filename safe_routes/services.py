@@ -159,6 +159,23 @@ class SafeRouteService:
                     lighting = 'Moderate (Residential Lighting)'
                     police = 'Community Resident Beat'
 
+                risk_list = factors or [
+                    'Road network verified via OpenStreetMap road data',
+                    f'{residents_count1} verified community responders registered along this area'
+                ]
+                try:
+                    from emergency.system2 import SystemTwoCoPilot
+                    ai_summary = SystemTwoCoPilot.synthesize_route_safety(
+                        route_name=name,
+                        safety_score=score,
+                        lighting=lighting,
+                        police=police,
+                        reports_count=len(factors),
+                        factors=risk_list,
+                    )
+                except Exception:
+                    ai_summary = f"Rated {score}/10 based on {lighting.lower()} lighting and {police.lower()}."
+
                 routes.append({
                     'id': f'route_{idx+1}',
                     'name': name,
@@ -173,10 +190,8 @@ class SafeRouteService:
                     'verified_residents_count': max(1, residents_count1 - idx),
                     'steps': steps[:6] if steps else ['Follow illuminated main road corridor', 'Proceed towards destination'],
                     'waypoints': waypoints,
-                    'risk_factors': factors or [
-                        'Road network verified via OpenStreetMap road data',
-                        f'{residents_count1} verified community responders registered along this area'
-                    ],
+                    'risk_factors': risk_list,
+                    'ai_summary': ai_summary,
                     'is_fallback': False
                 })
         else:

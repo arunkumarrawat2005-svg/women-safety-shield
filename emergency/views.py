@@ -26,12 +26,31 @@ def trigger_sos(request):
 
     if not request.user.is_authenticated:
         if is_ajax:
+            from .triage import JevSystemOneTriage
+            guest_desc = ''
+            guest_lat, guest_lng = 28.4703, 77.4939
+            if request.content_type == 'application/json':
+                try:
+                    import json
+                    bd = json.loads(request.body.decode('utf-8') or '{}')
+                    guest_desc = bd.get('description', '')
+                    guest_lat = float(bd.get('latitude') or guest_lat)
+                    guest_lng = float(bd.get('longitude') or guest_lng)
+                except Exception:
+                    pass
+            guest_triage = JevSystemOneTriage.classify(
+                description=guest_desc,
+                trigger_type='voice' if guest_desc else 'button',
+                latitude=guest_lat,
+                longitude=guest_lng,
+            )
             return JsonResponse({
                 'success': True,
                 'status': 'ok',
                 'emergency_id': 'GUEST-LIVE',
                 'guest': True,
-                'message': 'Guest distress beacon broadcast to nearby community network. For police intervention, call 112 directly!'
+                'triage': guest_triage,
+                'message': 'Guest distress beacon analyzed by System 1 triage. For direct police intervention, call 112 directly!'
             })
         from django.conf import settings
         from django.contrib.auth.views import redirect_to_login
@@ -81,6 +100,8 @@ def trigger_sos(request):
                     'status': 'ok',
                     'emergency_id': active_existing.id,
                     'emergency_status': active_existing.status,
+                    'triage': active_existing.triage_payload or {},
+                    'track_url': f'/emergency/{active_existing.id}/track/',
                     'message': f'Active SOS #{active_existing.id} updated with your live position. Responders & contacts notified.'
                 })
             messages.info(request, f'Reconnected to your active emergency #{active_existing.id}.')
@@ -107,6 +128,8 @@ def trigger_sos(request):
                 'status': 'ok',
                 'emergency_id': emergency.id,
                 'emergency_status': emergency.status,
+                'triage': emergency.triage_payload or {},
+                'track_url': f'/emergency/{emergency.id}/track/',
                 'message': msg
             })
 
@@ -127,9 +150,34 @@ def emergency_track(request, pk):
 
     from incident.models import IncidentEvent
     from incident_records.services import IncidentRecordService
+    from local_residents.models import LocalResidentResponse
+    from gov_alerts.registry import lookup_verified_helplines
+    from .system2 import SystemTwoCoPilot
+
     events = IncidentEvent.objects.filter(emergency=emergency).order_by('timestamp')
     masked_responder_info = IncidentRecordService.get_masked_responder_info(emergency, request.user)
     dispatch_record = emergency.dispatch_records.order_by('-acknowledged_at').first()
+
+    triage = emergency.triage_payload or {}
+    verified_helplines = triage.get('verified_helplines') or lookup_verified_helplines(
+        emergency.latitude,
+        emergency.longitude,
+        triage.get('recommended_departments', ['police']),
+    )
+
+    resident_response = None
+    if hasattr(request.user, 'local_resident_profile'):
+        resident_response = LocalResidentResponse.objects.filter(
+            sos_event=emergency,
+            resident=request.user.local_resident_profile,
+        ).first()
+
+    system2_brief = emergency.system2_brief or SystemTwoCoPilot.generate_police_handoff_brief(
+        emergency, save_to_emergency=True
+    )
+    dispatcher_guidance = ''
+    if emergency.human_review_required and (request.user.is_staff or request.user.role in ('police', 'admin')):
+        dispatcher_guidance = SystemTwoCoPilot.analyze_uncertain_alert(emergency)
 
     import os
     twilio_configured = bool(os.getenv('TWILIO_ACCOUNT_SID') and os.getenv('TWILIO_AUTH_TOKEN') and os.getenv('TWILIO_PHONE_NUMBER'))
@@ -141,9 +189,42 @@ def emergency_track(request, pk):
         'dispatch_record': dispatch_record,
         'is_victim': emergency.victim == request.user,
         'is_responder': emergency.assigned_responder == request.user,
+        'can_choose_resident_role': request.user != emergency.victim and getattr(request.user, 'can_act_as_helper', False),
+        'resident_response': resident_response,
+        'triage': triage,
+        'verified_helplines': verified_helplines,
+        'system2_brief': system2_brief,
+        'dispatcher_guidance': dispatcher_guidance,
         'twilio_configured': twilio_configured,
     }
     return render(request, 'emergency/track.html', context)
+
+
+@login_required
+@require_POST
+def resident_respond_choice(request, pk):
+    """
+    Records a Local Resident's Informed Choice after hazard disclosure:
+    safe support role ('witness_safe', 'safe_haven_door', 'first_aid', 'safe_escort')
+    or explicit decline ('decline_unsafe').
+    """
+    if not getattr(request.user, 'can_act_as_helper', False):
+        messages.error(request, 'Only verified community helpers can respond to SOS dispatches.')
+        return redirect('verification_status')
+
+    emergency = get_object_or_404(Emergency, pk=pk)
+    choice = request.POST.get('choice', 'witness_safe').strip()
+    reason = request.POST.get('declined_reason', '').strip()
+    valid_choices = {'witness_safe', 'safe_haven_door', 'first_aid', 'safe_escort', 'decline_unsafe'}
+    if choice not in valid_choices:
+        choice = 'witness_safe'
+
+    resp = EmergencyService.record_resident_choice(emergency, request.user, choice=choice, reason=reason)
+    if choice == 'decline_unsafe':
+        messages.info(request, f'You safely declined Emergency #{emergency.id}. Thank you for prioritizing scene safety.')
+    elif resp:
+        messages.success(request, f'Safe role recorded: {resp.get_responder_choice_display()}. Follow the safety rules below.')
+    return redirect('emergency_track', pk=emergency.id)
 
 
 @login_required

@@ -1282,30 +1282,25 @@
             </span>
           </div>
 
-          <!-- Why Score Explanation (For selected/first route) -->
-          {% if forloop.first %}
+          <!-- Why Score Explanation (Dynamic System 2 Reasoning + DB Risk Signals) -->
           <div class="sr-why-box">
-            <h4 class="sr-why-title">Why {{ r.safety_score }}?</h4>
+            <h4 class="sr-why-title">Why {{ r.safety_score }}? {% if forloop.first %}<span style="font-size:11px;font-weight:700;color:#065f46;margin-left:6px;">Safest Pick</span>{% endif %}</h4>
+            {% if r.ai_summary %}
+            <p style="font-size:12.5px;color:#334155;margin:0 0 8px 0;line-height:1.45;">{{ r.ai_summary }}</p>
+            {% endif %}
             <ul class="sr-why-list">
+              {% for rf in r.risk_factors %}
               <li class="sr-why-item">
-                <svg style="width:13px;height:13px;color:#10b981;flex-shrink:0;margin-top:1px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                Well lit commercial road with shops open late
+                <svg style="width:13px;height:13px;color:{% if 'Caution' in rf or 'Warning' in rf or 'risk' in rf or 'Active' in rf %}#d97706{% else %}#10b981{% endif %};flex-shrink:0;margin-top:1px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                {{ rf }}
               </li>
+              {% endfor %}
               <li class="sr-why-item">
                 <svg style="width:13px;height:13px;color:#10b981;flex-shrink:0;margin-top:1px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                Busy with people until late evening
-              </li>
-              <li class="sr-why-item">
-                <svg style="width:13px;height:13px;color:#10b981;flex-shrink:0;margin-top:1px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                No hazard reports in the last 7 days
-              </li>
-              <li class="sr-why-item">
-                <svg style="width:13px;height:13px;color:#10b981;flex-shrink:0;margin-top:1px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                1 verified responder within 500 m
+                {{ r.verified_residents_count }} verified responder{{ r.verified_residents_count|pluralize }} near corridor
               </li>
             </ul>
           </div>
-          {% endif %}
 
           <!-- Step-by-Step Directions Accordion -->
           {% if r.steps %}

@@ -38,6 +38,18 @@ def admin_dashboard(request):
     total_gov_alerts = GovAlert.objects.count()
 
     recent_emergencies = Emergency.objects.select_related('victim', 'assigned_responder').order_by('-created_at')[:8]
+    uncertain_emergencies = Emergency.objects.filter(
+        status__in=['ACTIVE', 'ACCEPTED'],
+        human_review_required=True,
+    ).select_related('victim').order_by('-created_at')[:5]
+    from emergency.system2 import SystemTwoCoPilot
+    uncertain_items = [
+        {
+            'emergency': em,
+            'guidance': SystemTwoCoPilot.analyze_uncertain_alert(em),
+        }
+        for em in uncertain_emergencies
+    ]
     pending_resident_list = LocalResident.objects.filter(is_verified=False).select_related('user').order_by('-created_at')[:8]
     recent_reports = SafetyReport.objects.select_related('user').order_by('-created_at')[:6]
     recent_gov_alerts = GovAlert.objects.select_related('sos_event').order_by('-sent_at')[:6]
@@ -55,6 +67,8 @@ def admin_dashboard(request):
         'verified_guardians': verified_residents,
         'pending_guardians': pending_residents,
         'recent_emergencies': recent_emergencies,
+        'uncertain_items': uncertain_items,
+        'human_review_count': Emergency.objects.filter(status__in=['ACTIVE', 'ACCEPTED'], human_review_required=True).count(),
         'pending_resident_list': pending_resident_list,
         'pending_guardian_list': pending_resident_list,
         'recent_reports': recent_reports,

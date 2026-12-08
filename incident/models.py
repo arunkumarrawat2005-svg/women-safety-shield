@@ -5,8 +5,10 @@ from django.conf import settings
 class IncidentEvent(models.Model):
     EVENT_CHOICES = [
         ('SOS_CREATED', 'SOS Created'),
-        ('RESIDENT_NOTIFIED', 'Local Resident Notified'),
-        ('RESIDENT_ACCEPTED', 'Local Resident Accepted'),
+        ('TRIAGE_CLASSIFIED', 'System 1 AI Triage Classified'),
+        ('RESIDENT_NOTIFIED', 'Local Resident Notified (Hazard Disclosed)'),
+        ('RESIDENT_ACCEPTED', 'Local Resident Accepted Safe Role'),
+        ('RESIDENT_DECLINED', 'Local Resident Declined'),
         ('RESIDENT_MOVING', 'Local Resident Moving'),
         ('RESIDENT_ARRIVED', 'Local Resident Arrived'),
         ('ORG_VOLUNTEER_NOTIFIED', 'Org Volunteer Notified'),

@@ -12,10 +12,13 @@ class EmergencySerializer(serializers.ModelSerializer):
         model = Emergency
         fields = (
             'id', 'victim', 'victim_name', 'latitude', 'longitude', 'address',
-            'status', 'trigger_type', 'description', 'assigned_responder', 'assigned_guardian',
+            'status', 'trigger_type', 'description', 'caller_original_text',
+            'emergency_type', 'severity', 'lead_department', 'triage_confidence',
+            'human_review_required', 'triage_engine', 'triage_latency_ms', 'triage_payload',
+            'assigned_responder', 'assigned_guardian',
             'responder_name', 'guardian_name', 'created_at', 'closed_at', 'duration'
         )
-        read_only_fields = ('id', 'victim', 'created_at', 'closed_at', 'status')
+        read_only_fields = ('id', 'victim', 'created_at', 'closed_at', 'status', 'triage_payload')
 
     def get_duration(self, obj):
         return obj.duration_minutes()

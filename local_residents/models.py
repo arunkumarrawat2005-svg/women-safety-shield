@@ -93,11 +93,25 @@ class LocalResidentResponse(models.Model):
         ('timed_out', 'Timed Out'),
     ]
 
+    ROLE_CHOICES = [
+        ('', 'Not Selected'),
+        ('witness_safe', 'Witness Safely From Distance / Call 112'),
+        ('safe_haven_door', 'Offer Locked Safe Haven Refuge'),
+        ('first_aid', 'Provide Pre-Ambulance First Aid'),
+        ('safe_escort', 'Provide Safe Public Escort'),
+        ('decline_unsafe', 'Declined — Scene Unsafe / Unavailable'),
+    ]
+
     sos_event = models.ForeignKey('emergency.Emergency', on_delete=models.CASCADE, related_name='resident_responses')
     resident = models.ForeignKey(LocalResident, on_delete=models.CASCADE, related_name='responses')
     notified_at = models.DateTimeField(auto_now_add=True)
     acknowledged_at = models.DateTimeField(null=True, blank=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='notified')
+    disclosed_hazard_tier = models.CharField(max_length=30, default='CAUTION_UNKNOWN', blank=True)
+    safe_goal_text = models.TextField(blank=True, default='')
+    responder_choice = models.CharField(max_length=30, choices=ROLE_CHOICES, blank=True, default='')
+    declined_reason = models.CharField(max_length=200, blank=True, default='')
 
     class Meta:
         ordering = ['-notified_at']

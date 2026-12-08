@@ -599,6 +599,120 @@ body {
   margin-bottom: 0 !important;
 }
 
+/* Optional Voice / Quick Situation Intake Bar */
+.ctx-box {
+  margin-top: 18px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 13px 15px;
+  box-shadow: 0 4px 14px rgba(122,20,36,.04);
+}
+.ctx-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ctx-top label {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--maroon);
+  margin: 0;
+}
+.ctx-badge {
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--ok);
+  background: var(--ok-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.ctx-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 4px 6px 4px 12px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.ctx-row:focus-within {
+  background: #fff;
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(122,20,36,.08);
+}
+.ctx-row input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  font-size: .86rem;
+  font-weight: 500;
+  color: var(--ink);
+  min-height: 36px;
+}
+.ctx-row input::placeholder { color: #9c8c90; }
+.ctx-mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--tint);
+  color: var(--maroon);
+  border: 1px solid #f0d3d7;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: .76rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 36px;
+  font-family: inherit;
+}
+.ctx-mic[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.ctx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.ctx-chip {
+  appearance: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #5b484c;
+  cursor: pointer;
+  font-family: inherit;
+  transition: .14s;
+}
+.ctx-chip:hover { border-color: var(--maroon); color: var(--maroon); background: var(--tint); }
+.ctx-chip[aria-pressed="true"] { background: var(--maroon); color: #fff; border-color: var(--maroon); }
+.triage-pill {
+  margin-top: 8px;
+  background: #fff5f6;
+  border: 1px solid #f5c6cb;
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: .76rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.triage-pill b { color: var(--accent-d); }
+.triage-helplines { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.triage-helplines a {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #fff; border: 1px solid #f0c2c7; color: var(--accent-d);
+  font-size: .72rem; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+}
+
 /* Suppress duplicate Bootstrap Icon font glyph pseudo-elements so only the clean SVG renders */
 .wrap i[class*="bi-"]::before,
 .ovl i[class*="bi-"]::before,
@@ -661,7 +775,30 @@ body {
         <span class="role" id="urole">{% if user.is_staff or user.is_superuser %}ADMIN{% elif user.role %}{{ user.role|upper }}{% elif user.is_authenticated %}CITIZEN{% else %}GUEST{% endif %}</span>
       </div>
       <h1 id="h1">You're protected</h1>
-      <p class="lead" id="lead">If you ever feel unsafe, hold the SOS button for 3 seconds. Your trusted circle, verified residents within 3 km and police are alerted together.</p>
+      <p class="lead" id="lead">If you ever feel unsafe, hold the SOS button for 3 seconds. System 1 AI routes Police 112, matched Organizations, Trusted Circle, and Informed Local Residents together.</p>
+
+      <!-- Optional Voice / Quick Situation Intake (Never blocks Hold-3s SOS) -->
+      <div class="ctx-box">
+        <div class="ctx-top">
+          <label for="sosContext">Optional: Say or type what's happening (System 1 Triage)</label>
+          <span class="ctx-badge">Jev Fast Route Ready</span>
+        </div>
+        <div class="ctx-row">
+          <input id="sosContext" type="text" placeholder="e.g., Someone following me, chest pain, fire, road crash..." autocomplete="off">
+          <button type="button" class="ctx-mic" id="voiceBtn" aria-pressed="false" title="Speak emergency hands-free">
+            <i class="bi bi-mic-fill" aria-hidden="true"></i> <span id="voiceTxt">Voice</span>
+          </button>
+        </div>
+        <div class="ctx-chips" role="group" aria-label="Quick incident type shortcuts">
+          <button type="button" class="ctx-chip" aria-pressed="false" data-msg="Active attack or physical threat, urgent police needed">Attack / Threat</button>
+          <button type="button" class="ctx-chip" aria-pressed="false" data-msg="Someone is following and harassing me on the street">Stalking</button>
+          <button type="button" class="ctx-chip" aria-pressed="false" data-msg="Urgent medical emergency, fainting or chest pain, need ambulance">Medical</button>
+          <button type="button" class="ctx-chip" aria-pressed="false" data-msg="Road accident collision with injury, need ambulance and traffic police">Road Crash</button>
+          <button type="button" class="ctx-chip" aria-pressed="false" data-msg="Fire or gas leak hazard, trapped person inside">Fire / Gas</button>
+          <button type="button" class="ctx-chip" aria-pressed="false" data-msg="Stranded alone late at night, need safe public escort home">Night Escort</button>
+        </div>
+      </div>
+
       <div class="tiles">
         <a class="tile" href="{% if user.is_authenticated %}{% url 'emergency_list' %}{% else %}{% url 'login' %}{% endif %}" id="tAlerts">
           <span class="ti c4"><i class="bi bi-exclamation-triangle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-exclamation-triangle-fill"/></svg></i></span>
@@ -698,34 +835,48 @@ body {
       </div>
       <div class="nearby" id="nearby"></div>
       <div class="caption" id="cap">Press and hold. You can also hold <b>Space</b> on a keyboard.</div>
-      <div class="notif" id="notif">
+      <div class="notif" id="notif" aria-live="polite">
         <h4><i class="bi bi-broadcast"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-broadcast"/></svg></i> SOS sent. Help is being alerted</h4>
         <div class="timer"><span>Active for</span><b id="clock">00:00</b></div>
-        <div class="nr"><span class="ck"><i class="bi bi-check-lg"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-lg"/></svg></i></span>Trusted circle<em>{{ trusted_contacts|default:1 }} {% if trusted_contacts == 1 %}contact{% else %}contacts{% endif %}</em></div>
-        <div class="nr"><span class="ck"><i class="bi bi-check-lg"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-lg"/></svg></i></span>Verified residents<em>within 3 km</em></div>
-        <div class="nr"><span class="ck"><i class="bi bi-check-lg"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-lg"/></svg></i></span>Police 112<em>dispatch</em></div>
-        <div class="sentbtns"><a class="btn primary" href="tel:112"><i class="bi bi-telephone-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-telephone-fill"/></svg></i> Call 112</a><button class="cancel btn" id="cancel" type="button">I'm safe, cancel</button></div>
+        <div class="nr"><span class="ck"><i class="bi bi-check-lg"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-lg"/></svg></i></span>Trusted circle<em id="nrTc">{{ trusted_contacts|default:0 }} {% if trusted_contacts == 1 %}contact{% else %}contacts{% endif %}</em></div>
+        <div class="nr"><span class="ck"><i class="bi bi-check-lg"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-lg"/></svg></i></span>Verified residents (3 km)<em id="nrRes">Hazard disclosed + choice</em></div>
+        <div class="nr"><span class="ck"><i class="bi bi-check-lg"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-lg"/></svg></i></span>Departments &amp; 112<em id="nrDept">ERSS + matched orgs</em></div>
+        <div class="triage-pill" id="triageLiveBox" style="display:none;"></div>
+        <div class="sentbtns"><a class="btn primary" id="callPrimaryBtn" href="tel:112"><i class="bi bi-telephone-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-telephone-fill"/></svg></i> Call 112</a><button class="cancel btn" id="cancel" type="button">I'm safe, cancel</button></div>
+        <a class="btn soft sm mt-2 w-100" id="liveTrackLink" href="#" style="display:none; width:100%; margin-top:8px;">Open Live Tracking &amp; Triage Details &rarr;</a>
       </div>
     </div>
   </section>
 
   <section class="card prog" id="progCard">
-    <div class="pg"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42" pathLength="100"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="70 100"/></svg><b>70%</b></div>
+    <div class="pg"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42" pathLength="100"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="{{ protection_pct|default:40 }} 100"/></svg><b>{{ protection_pct|default:40 }}%</b></div>
     <div>
-      <h3>Your protection is 70%. Almost there</h3>
-      <p>One more step and your SOS reaches a wider circle.</p>
-      <div class="sc"><span><i class="bi bi-check-circle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-circle-fill"/></svg></i> Live GPS on</span><span><i class="bi bi-check-circle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-circle-fill"/></svg></i> First contact added</span><span class="todo"><i class="bi bi-plus-circle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-plus-circle-fill"/></svg></i> Add a second contact</span></div>
+      <h3>{% if protection_pct >= 100 %}Your protection is 100%. Full Shield active{% elif protection_pct >= 70 %}Your protection is 70%. Almost there{% else %}Your protection is 40%. Add trusted contacts{% endif %}</h3>
+      <p>{% if protection_pct >= 100 %}GPS live + Trusted Circle + 3 km Residents &amp; Multi-Dept AI routing active.{% else %}Add trusted family/friends so SOS alerts reach your inner circle immediately alongside 112.{% endif %}</p>
+      <div class="sc">
+        <span><i class="bi bi-check-circle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-circle-fill"/></svg></i> Live GPS on</span>
+        {% if trusted_contacts >= 1 %}
+        <span><i class="bi bi-check-circle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-circle-fill"/></svg></i> First contact added</span>
+        {% else %}
+        <span class="todo"><i class="bi bi-plus-circle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-plus-circle-fill"/></svg></i> Add first contact</span>
+        {% endif %}
+        {% if trusted_contacts >= 2 %}
+        <span><i class="bi bi-check-circle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-check-circle-fill"/></svg></i> 2+ contacts ready</span>
+        {% else %}
+        <span class="todo"><i class="bi bi-plus-circle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-plus-circle-fill"/></svg></i> Add a second contact</span>
+        {% endif %}
+      </div>
     </div>
-    <a class="btn primary" href="{% if user.is_authenticated %}{% url 'trusted_contacts' %}{% else %}{% url 'login' %}{% endif %}"><i class="bi bi-person-plus-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-person-plus-fill"/></svg></i> Add contact</a>
+    <a class="btn primary" href="{% if user.is_authenticated %}{% url 'trusted_contacts' %}{% else %}{% url 'login' %}{% endif %}"><i class="bi bi-person-plus-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-person-plus-fill"/></svg></i> {% if trusted_contacts >= 1 %}Manage circle{% else %}Add contact{% endif %}</a>
   </section>
 
   {% if user.is_staff or user.is_superuser %}
   <section class="card adm" id="adm">
-    <div class="ah"><span class="ai"><i class="bi bi-shield-lock-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-shield-lock-fill"/></svg></i></span><div><b>Admin queue</b><span>Needs your attention</span></div></div>
+    <div class="ah"><span class="ai"><i class="bi bi-shield-lock-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-shield-lock-fill"/></svg></i></span><div><b>Admin queue</b><span>Live dispatcher &amp; verification alerts</span></div></div>
     <div class="aq">
-      <a href="{% url 'admin_verifications' %}" class="hot"><b>{{ pending_residents|default:6 }}</b><span>Verifications<br>ready to approve</span></a>
-      <a href="{% url 'admin_residents' %}"><b>2</b><span>Need manual<br>review</span></a>
-      <a href="{% url 'admin_organizations' %}"><b>3</b><span>Organization<br>requests</span></a>
+      <a href="{% url 'admin_verifications' %}" class="hot"><b>{{ pending_residents|default:0 }}</b><span>Residents<br>pending approval</span></a>
+      <a href="{% url 'admin_emergencies' %}" class="{% if human_review_emergencies %}hot{% endif %}"><b>{{ human_review_emergencies|default:0 }}</b><span>Low-confidence<br>SOS review</span></a>
+      <a href="{% url 'admin_organizations' %}"><b>{{ pending_organizations|default:0 }}</b><span>Organization<br>requests</span></a>
     </div>
     <a class="btn ghost sm" href="{% url 'admin_dashboard' %}">Open queue <i class="bi bi-arrow-right"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-right"/></svg></i></a>
   </section>
@@ -1008,13 +1159,69 @@ body {
     if (e.key === 'Escape' && $('ovl') && $('ovl').classList.contains('show')) $('cdCancel').click();
   });
 
+  // ---- Voice STT & Quick Situation Chips ----
+  let usedVoiceInput = false;
+  document.querySelectorAll('.ctx-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const wasActive = btn.getAttribute('aria-pressed') === 'true';
+      document.querySelectorAll('.ctx-chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      if (!wasActive) {
+        btn.setAttribute('aria-pressed', 'true');
+        if ($('sosContext')) $('sosContext').value = btn.dataset.msg || '';
+        toast('Situation set. Hold SOS 3 sec to dispatch.', 'info-circle-fill');
+      } else {
+        if ($('sosContext')) $('sosContext').value = '';
+      }
+    });
+  });
+
+  if ($('voiceBtn')) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, listening = false;
+    $('voiceBtn').addEventListener('click', () => {
+      if (!SpeechRec) {
+        toast('Voice input unavailable in this browser — type briefly or hold SOS.', 'info-circle-fill');
+        if ($('sosContext')) $('sosContext').focus();
+        return;
+      }
+      if (listening && rec) {
+        rec.stop();
+        return;
+      }
+      rec = new SpeechRec();
+      rec.lang = 'en-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      listening = true;
+      $('voiceBtn').setAttribute('aria-pressed', 'true');
+      $('voiceTxt').textContent = 'Listening...';
+      rec.onresult = (ev) => {
+        const transcript = (ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : '';
+        if (transcript && $('sosContext')) {
+          $('sosContext').value = transcript;
+          usedVoiceInput = true;
+          toast('Voice captured! Hold SOS 3 sec to send.');
+        }
+      };
+      rec.onerror = () => {
+        toast('Could not capture voice. You can hold SOS directly anytime.', 'info-circle-fill');
+      };
+      rec.onend = () => {
+        listening = false;
+        $('voiceBtn').setAttribute('aria-pressed', 'false');
+        $('voiceTxt').textContent = 'Voice';
+      };
+      rec.start();
+    });
+  }
+
   // ---- SOS active ----
   function triggerSOS() {
     sosActive = true;
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     if ($('hero')) $('hero').classList.add('sent');
     if ($('h1')) $('h1').textContent = 'SOS is active';
-    if ($('lead')) $('lead').textContent = 'Stay where you are if it is safe. Your circle can see your live location.';
+    if ($('lead')) $('lead').textContent = 'Stay where you are if it is safe. System 1 triage has routed your alert across departments and informed responders.';
     if ($('sosT')) $('sosT').textContent = 'SENT';
     if ($('sosS')) $('sosS').textContent = 'Help alerted';
     if ($('status')) $('status').classList.add('bad');
@@ -1030,7 +1237,10 @@ body {
       if ($('clock')) $('clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     }, 500);
 
-    // Call backend SOS endpoint to create emergency record
+    const ctxText = ($('sosContext') ? $('sosContext').value.trim() : '');
+    const trigType = usedVoiceInput ? 'voice' : 'button';
+
+    // Call backend SOS endpoint to create emergency record + run System 1 Jev triage
     fetch("{% url 'trigger_sos' %}", {
       method: 'POST',
       headers: {
@@ -1040,14 +1250,31 @@ body {
       body: JSON.stringify({
         latitude: coords[0],
         longitude: coords[1],
-        emergency_type: 'CRITICAL',
-        description: 'Instant SOS trigger from Shield Dashboard'
+        trigger_type: trigType,
+        description: ctxText || 'Instant SOS trigger from Shield Dashboard'
       })
     })
     .then(r => r.json())
     .then(data => {
-      if (data && data.emergency_id) {
+      if (data && data.emergency_id && data.emergency_id !== 'GUEST-LIVE') {
         window.currentEmergencyId = data.emergency_id;
+      }
+      if (data && data.track_url && $('liveTrackLink')) {
+        $('liveTrackLink').href = data.track_url;
+        $('liveTrackLink').style.display = 'inline-flex';
+      }
+      if (data && data.triage && $('triageLiveBox')) {
+        const t = data.triage;
+        const helplinesHtml = (t.verified_helplines || []).slice(0, 4).map(h =>
+          `<a href="tel:${h.public_helpline}">${h.public_helpline} &bull; ${h.department_key.replace('_', ' ')}</a>`
+        ).join('');
+        if ($('nrDept')) $('nrDept').textContent = `${(t.lead_department || 'police').replace('_', ' ')} (${t.police_dispatch_status || 'DISPATCHED'})`;
+        if ($('nrRes')) $('nrRes').textContent = t.resident_risk_tier ? t.resident_risk_tier.replace(/_/g, ' ') : 'Informed choice sent';
+        $('triageLiveBox').innerHTML =
+          `<div><b>System 1 (${t.engine === 'jev_system1' ? 'Jev' : 'Fast Rule'} • ${t.latency_ms}ms):</b> ${t.category_label} (${t.confidence_pct}% conf, ${t.severity})</div>` +
+          `<div style="margin-top:3px;color:var(--muted);">3 km Citizens: ${t.resident_badge || 'Hazard Disclosed'}</div>` +
+          (helplinesHtml ? `<div class="triage-helplines">${helplinesHtml}</div>` : '');
+        $('triageLiveBox').style.display = 'block';
       }
     })
     .catch(err => console.log('SOS backend signal note:', err));
@@ -1060,13 +1287,15 @@ body {
       if ($('clock')) $('clock').textContent = '00:00';
       if ($('hero')) $('hero').classList.remove('sent');
       if ($('h1')) $('h1').textContent = "You're protected";
-      if ($('lead')) $('lead').textContent = 'If you ever feel unsafe, hold the SOS button for 3 seconds. Your trusted circle, verified residents within 3 km and police are alerted together.';
+      if ($('lead')) $('lead').textContent = 'If you ever feel unsafe, hold the SOS button for 3 seconds. System 1 AI routes Police 112, matched Organizations, Trusted Circle, and Informed Local Residents together.';
       if ($('sosT')) $('sosT').textContent = 'SOS';
       if ($('sosS')) $('sosS').textContent = 'Hold 3 sec';
       if ($('status')) $('status').classList.remove('bad');
       if ($('statusT')) $('statusT').textContent = 'Shield protection active';
       if ($('nAlerts')) $('nAlerts').textContent = '{{ active_emergencies|default:0 }}';
       if ($('tAlerts')) $('tAlerts').classList.remove('alert');
+      if ($('triageLiveBox')) $('triageLiveBox').style.display = 'none';
+      if ($('liveTrackLink')) $('liveTrackLink').style.display = 'none';
       document.querySelectorAll('.nr').forEach(r => r.classList.remove('done'));
       if ($('cap')) $('cap').innerHTML = HINT;
       toast('Alert cancelled. Glad you are safe.');

@@ -12,17 +12,24 @@ from .forms import RegisterForm, LoginForm, ProfileForm
 
 
 def home_view(request):
-    context = {}
+    context = {
+        'protection_pct': 40,
+        'trusted_contacts': 0,
+        'active_emergencies': 0,
+    }
     if request.user.is_authenticated:
         from emergency.models import Emergency
         from community.models import TrustedContact
         from local_residents.models import LocalResident
+        from organization.models import Organization
 
         user = request.user
+        tc_count = TrustedContact.objects.filter(user=user, is_active=True).count()
         context['active_emergencies'] = Emergency.objects.filter(victim=user, status='ACTIVE').count()
-        context['trusted_contacts'] = TrustedContact.objects.filter(user=user).count()
+        context['trusted_contacts'] = tc_count
         context['recent_emergencies'] = Emergency.objects.filter(victim=user).order_by('-created_at')[:5]
         context['user_org'] = getattr(user, 'organization', None)
+        context['protection_pct'] = 100 if tc_count >= 2 else (70 if tc_count == 1 else 40)
 
         if user.is_local_resident():
             try:
@@ -32,11 +39,15 @@ def home_view(request):
                 context['resident'] = None
                 context['guardian'] = None
 
-        if user.is_staff:
+        if user.is_staff or user.is_superuser:
             context['total_users'] = User.objects.count()
             context['admin_active_emergencies'] = Emergency.objects.filter(status='ACTIVE').count()
             context['verified_residents'] = LocalResident.objects.filter(is_verified=True).count()
             context['pending_residents'] = LocalResident.objects.filter(is_verified=False).count()
+            context['pending_organizations'] = Organization.objects.filter(is_verified=False).count()
+            context['human_review_emergencies'] = Emergency.objects.filter(
+                status__in=['ACTIVE', 'ACCEPTED'], human_review_required=True
+            ).count()
             context['pending_resident_list'] = LocalResident.objects.filter(is_verified=False).select_related('user')[:5]
             context['admin_recent_emergencies'] = Emergency.objects.all().order_by('-created_at')[:5]
 

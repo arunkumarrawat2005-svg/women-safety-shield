@@ -250,6 +250,16 @@ TWILIO_ACCOUNT_SID = os.getenv('TWILIO_ACCOUNT_SID', '')
 TWILIO_AUTH_TOKEN = os.getenv('TWILIO_AUTH_TOKEN', '')
 TWILIO_PHONE_NUMBER = os.getenv('TWILIO_PHONE_NUMBER', '')
 
+# Dual-Process AI Triage & Co-Pilot Settings (System 1: Jev, System 2: Gemini 4)
+TYPESAFE_API_KEY = os.getenv('TYPESAFE_API_KEY', '').strip()
+TYPESAFE_SYSTEMONE_URL = os.getenv('TYPESAFE_SYSTEMONE_URL', 'https://api.typesafe.ai/v1/systemone').strip()
+JEV_MODEL = os.getenv('JEV_MODEL', 'jev-latest').strip()
+JEV_TIMEOUT_SECONDS = float(os.getenv('JEV_TIMEOUT_SECONDS', '1.5'))
+
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '').strip()
+SYSTEM2_MODEL = os.getenv('SYSTEM2_MODEL', 'gemini-4-hydrogen').strip()
+SYSTEM2_TIMEOUT_SECONDS = float(os.getenv('SYSTEM2_TIMEOUT_SECONDS', '4.0'))
+
 WEBSOCKET_HOST = os.getenv('WEBSOCKET_HOST', '')
 
 LOGIN_URL = '/accounts/login/'

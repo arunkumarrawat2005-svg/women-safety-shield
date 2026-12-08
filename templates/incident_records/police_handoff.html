@@ -425,6 +425,29 @@ body {
         </div>
       </div>
 
+      <!-- 3.5 AI SYSTEM 1 CLASSIFICATION & SYSTEM 2 NEUTRAL BRIEFING -->
+      <div class="dossier-card mb-4">
+        <div class="dossier-card-head">
+          <h5 class="dossier-card-title">
+            <i class="bi bi-cpu-fill text-danger"></i>AI Intake Assessment &amp; Multi-Department Dispatch Brief (Non-Accusatory)
+          </h5>
+          <span class="badge bg-dark">{{ emergency.severity|default:"CRITICAL" }} &bull; {{ triage.confidence_pct|default:0 }}% conf</span>
+        </div>
+        <div class="dossier-card-body">
+          <p class="small mb-2">
+            <strong>Reported Label:</strong> {{ triage.category_label|default:"Emergency SOS" }}
+            &nbsp;|&nbsp;
+            <strong>Caller Original Words:</strong> &ldquo;{{ emergency.caller_original_text|default:emergency.description }}&rdquo;
+          </p>
+          <p class="small text-muted mb-3">
+            <strong>Notice:</strong> AI classification labels are operational routing suggestions only, not legal determinations.
+          </p>
+          <div class="p-3 rounded-3 bg-light border small">
+            {{ system2_brief|linebreaksbr }}
+          </div>
+        </div>
+      </div>
+
       <!-- 4. TWO-COLUMN CREDENTIALS DOSSIER -->
       <div class="row g-4 mb-4">
         

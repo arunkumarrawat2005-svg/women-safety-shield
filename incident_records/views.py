@@ -56,6 +56,12 @@ def police_handoff_view(request, sos_id):
     elapsed = timezone.now() - emergency.created_at
     minutes_elapsed = max(1, int(elapsed.total_seconds() // 60))
 
+    from emergency.system2 import SystemTwoCoPilot
+    triage = emergency.triage_payload or {}
+    system2_brief = emergency.system2_brief or SystemTwoCoPilot.generate_police_handoff_brief(
+        emergency, save_to_emergency=True
+    )
+
     context = {
         'emergency': emergency,
         'record': record,
@@ -64,6 +70,8 @@ def police_handoff_view(request, sos_id):
         'nearby_count': nearby_count,
         'verification_hash': verification_hash,
         'minutes_elapsed': minutes_elapsed,
+        'triage': triage,
+        'system2_brief': system2_brief,
         'google_maps_url': f"https://www.google.com/maps/dir/?api=1&destination={emergency.latitude},{emergency.longitude}",
     }
     return render(request, 'incident_records/police_handoff.html', context)
