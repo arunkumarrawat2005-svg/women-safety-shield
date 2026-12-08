@@ -109,11 +109,15 @@ TEMPLATES = [
 WSGI_APPLICATION = 'women_safety_shield.women_safety_shield.wsgi.application'
 ASGI_APPLICATION = 'women_safety_shield.women_safety_shield.asgi.application'
 
-# Database Configuration (Postgres for Vercel/Fly production, SQLite for local dev)
+# Database Configuration (Postgres for production, automatic SQLite failover if DB host is unavailable/expired)
 DATABASE_URL = os.getenv('DATABASE_URL')
+DATABASES = None
 if DATABASE_URL:
     try:
         import dj_database_url
+        import psycopg2
+        _pg_conn = psycopg2.connect(DATABASE_URL, connect_timeout=5)
+        _pg_conn.close()
         DATABASES = {
             'default': dj_database_url.config(
                 default=DATABASE_URL,
@@ -121,14 +125,11 @@ if DATABASE_URL:
                 conn_health_checks=True,
             )
         }
-    except ImportError:
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.sqlite3',
-                'NAME': BASE_DIR / 'db.sqlite3',
-            }
-        }
-else:
+    except Exception as _db_exc:
+        import sys
+        print(f"[Settings] Postgres unavailable ({_db_exc}); using SQLite fallback.", file=sys.stderr)
+
+if DATABASES is None:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',

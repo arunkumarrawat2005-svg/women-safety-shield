@@ -53,3 +53,10 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"[OK] Synced {synced_count} real verified citizen profiles in database."))
         except Exception as e:
             self.stdout.write(self.style.WARNING(f"[WARNING] Could not sync verified users: {e}"))
+
+        try:
+            from gov_alerts.registry import ensure_default_helplines
+            ensure_default_helplines()
+            self.stdout.write(self.style.SUCCESS("[OK] Verified India & UP HelplineRegistry entries synced."))
+        except Exception as e:
+            self.stdout.write(self.style.WARNING(f"[WARNING] Could not seed helpline registry: {e}"))
