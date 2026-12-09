@@ -131,25 +131,37 @@ h1, h2, h3, h4, h5, h6,
   color: var(--text-primary);
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.25;
+  line-height: 1.22;
 }
 
-h1 { font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 800; }
-h2 { font-size: clamp(1.6rem, 2.5vw, 2.2rem); }
-h3 { font-size: clamp(1.3rem, 2vw, 1.65rem); }
-h4 { font-size: clamp(1.1rem, 1.5vw, 1.35rem); }
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(1.85rem, 1.25rem + 2.2vw, 2.75rem); font-weight: 800; }
+h2 { font-size: clamp(1.45rem, 1.05rem + 1.5vw, 2.15rem); }
+h3 { font-size: clamp(1.2rem, 0.95rem + 0.9vw, 1.58rem); }
+h4 { font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.32rem); }
 h5 { font-size: 1.1rem; }
 h6 { font-size: 0.95rem; }
 
 .lead {
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   color: var(--text-secondary);
-  line-height: 1.65;
+  line-height: 1.6;
+  max-width: 60ch;
 }
 
 p {
   color: var(--text-secondary);
   margin-bottom: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.ss-hero-maroon {
+  background: linear-gradient(145deg, #4b0c18 0%, #7a1424 58%, #9b1d30 100%) !important;
+  color: #ffffff !important;
 }
 
 a {
@@ -2410,11 +2422,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+  .radar-conic-sweep,
+  .radar-sweep-needle,
+  .radar-sonar-wave {
+    animation: none !important;
   }
 }
 

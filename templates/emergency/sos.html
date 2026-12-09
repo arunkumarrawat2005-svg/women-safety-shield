@@ -265,7 +265,7 @@
                     <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill mb-2 fw-bold">
                         <i class="bi bi-cpu-fill me-1" aria-hidden="true"></i>SYSTEM 1 INSTANT DISTRESS DISPATCH
                     </span>
-                    <h1 class="h3 fw-bold mb-1" style="color:#7a1424;font-family:'Plus Jakarta Sans',sans-serif;">Emergency SOS</h1>
+                    <h1 class="h3 fw-bold mb-1 rb-blur-enter" style="color:#7a1424;font-family:'Plus Jakarta Sans',sans-serif;">Emergency SOS</h1>
                     <p class="text-muted small mb-3">Hold the SOS dial for 2 seconds (or press &amp; hold <kbd>Space</kbd>) to route Police 112, 3 km residents, and trusted contacts.</p>
 
                     <!-- Optional System 1 Situation Context -->
@@ -277,7 +277,9 @@
                         <div class="s1-intake-row">
                             <input id="sosDescInput" type="text" placeholder="Following me, medical pain, fire, road crash..." autocomplete="off">
                             <button type="button" id="sosVoiceFillBtn" class="btn btn-sm btn-outline-danger rounded-3 py-1 px-2" aria-pressed="false" title="Speak situation hands-free">
-                                <i class="bi bi-mic-fill" aria-hidden="true"></i> <span id="sosVoiceFillTxt">Speak</span>
+                                <i class="bi bi-mic-fill rb-voice-icon" aria-hidden="true"></i>
+                                <span class="rb-voice-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span id="sosVoiceFillTxt">Speak</span>
                             </button>
                         </div>
                         <div class="s1-chips" role="group" aria-label="Quick emergency type">
@@ -352,28 +354,28 @@
                     <h3 class="fw-bold mb-2 text-muted small text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;">Hands-Free &amp; Audible Deterrence Tools</h3>
                     <div class="row g-2">
                         <div class="col-6 col-sm-3">
-                            <button type="button" class="trigger-card" id="shakeOption" aria-pressed="false" onclick="toggleShakeTrigger()">
+                            <button type="button" class="trigger-card" data-rb-spotlight id="shakeOption" aria-pressed="false" onclick="toggleShakeTrigger()">
                                 <span class="trigger-icon"><i class="bi bi-phone-vibrate" aria-hidden="true"></i></span>
                                 <small class="fw-bold d-block">Shake Trigger</small>
                                 <span class="badge bg-light text-muted" style="font-size:0.65rem;" id="shakeBadge">Disabled</span>
                             </button>
                         </div>
                         <div class="col-6 col-sm-3">
-                            <button type="button" class="trigger-card" id="tapOption" onclick="triggerTapSimulation()">
+                            <button type="button" class="trigger-card" data-rb-spotlight id="tapOption" onclick="triggerTapSimulation()">
                                 <span class="trigger-icon"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
                                 <small class="fw-bold d-block">Quick Tap 3x</small>
                                 <span class="badge bg-light text-muted" style="font-size:0.65rem;" id="tapBadge">0 / 3 Taps</span>
                             </button>
                         </div>
                         <div class="col-6 col-sm-3">
-                            <button type="button" class="trigger-card" id="voiceOption" aria-pressed="false" onclick="startVoiceRecognition()">
+                            <button type="button" class="trigger-card" data-rb-spotlight id="voiceOption" aria-pressed="false" onclick="startVoiceRecognition()">
                                 <span class="trigger-icon"><i class="bi bi-mic-fill" aria-hidden="true"></i></span>
                                 <small class="fw-bold d-block">Voice Keyword</small>
                                 <span class="badge bg-light text-muted" style="font-size:0.65rem;" id="voiceBadge">"Help Me"</span>
                             </button>
                         </div>
                         <div class="col-6 col-sm-3">
-                            <button type="button" class="trigger-card" id="sirenOption" aria-pressed="false" onclick="playSirenAlarm()">
+                            <button type="button" class="trigger-card" data-rb-spotlight id="sirenOption" aria-pressed="false" onclick="playSirenAlarm()">
                                 <span class="trigger-icon"><i class="bi bi-megaphone-fill" aria-hidden="true"></i></span>
                                 <small class="fw-bold d-block">Deterrent Siren</small>
                                 <span class="badge bg-light text-muted" style="font-size:0.65rem;" id="sirenBadge">Play Audio</span>

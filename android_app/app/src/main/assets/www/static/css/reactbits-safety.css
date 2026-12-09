@@ -1,0 +1,360 @@
+/* =========================================================================
+   REACT BITS — SAFETY SHIELD ADAPTATION (CSS)
+   Calmed crisis-first variants of SpotlightCard, Stepper, HoldButton,
+   VoicePill, StatusMark, and BlurText in Safety Shield tokens.
+   Respects prefers-reduced-motion & WCAG 2.3.1 / 2.5.8 / 1.4.12.
+   ========================================================================= */
+
+:root {
+  --ss-cream: #fbf6f5;
+  --ss-card: #ffffff;
+  --ss-ink: #2b1b1f;
+  --ss-muted: #705f64;
+  --ss-line: #eeddd9;
+  --ss-tint: #fbeeee;
+  --ss-crimson: #d7263d;
+  --ss-crimson-d: #a6192c;
+  --ss-maroon: #7a1424;
+  --ss-maroon-d: #4c0b16;
+  --ss-ok: #1b7e53;
+  --ss-ok-soft: #e6f5ed;
+  --ss-blue: #245ec0;
+  --ss-blue-soft: #e6eefb;
+  --ss-amber: #a86c00;
+  --ss-amber-soft: #fbf1d8;
+  --ss-radius-sm: 12px;
+  --ss-radius-md: 18px;
+  --ss-radius-lg: 24px;
+  --ss-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---------- 1. React Bits SpotlightCard ---------- */
+[data-rb-spotlight] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --rb-sx: 50%;
+  --rb-sy: 50%;
+  --rb-spot-color: rgba(215, 38, 61, 0.11);
+  --rb-spot-rim: rgba(122, 20, 36, 0.28);
+}
+
+[data-rb-spotlight]::before,
+[data-rb-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+[data-rb-spotlight]::before {
+  z-index: 0;
+  background: radial-gradient(
+    280px circle at var(--rb-sx) var(--rb-sy),
+    var(--rb-spot-color),
+    transparent 70%
+  );
+}
+
+[data-rb-spotlight]::after {
+  z-index: 2;
+  padding: 1.5px;
+  background: radial-gradient(
+    220px circle at var(--rb-sx) var(--rb-sy),
+    var(--rb-spot-rim),
+    transparent 68%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+[data-rb-spotlight]:hover::before,
+[data-rb-spotlight]:hover::after,
+[data-rb-spotlight]:focus-within::before,
+[data-rb-spotlight]:focus-within::after {
+  opacity: 1;
+}
+
+[data-rb-spotlight] > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  [data-rb-spotlight]::before,
+  [data-rb-spotlight]::after {
+    display: none;
+  }
+}
+
+/* ---------- 2. React Bits Chronology Stepper ---------- */
+.rb-stepper {
+  --stepper-radius: var(--ss-radius-lg);
+  --stepper-well: #f7ecea;
+  --stepper-tile: #ffffff;
+  --stepper-ink: var(--ss-ink);
+  position: relative;
+  background: var(--ss-card);
+  border: 1.5px solid var(--ss-line);
+  border-radius: var(--stepper-radius);
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  box-shadow: 0 2px 6px rgba(122, 20, 36, 0.04), 0 12px 28px rgba(122, 20, 36, 0.05);
+}
+
+.rb-stepper-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.rb-stepper-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  font-weight: 800;
+  color: var(--ss-ink);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.rb-stepper-sub {
+  font-size: 0.84rem;
+  color: var(--ss-muted);
+  margin: 0.15rem 0 0;
+}
+
+.rb-stepper-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: 16px;
+  background: var(--stepper-well);
+  border: 1px solid #eedad6;
+}
+
+.rb-stepper-glider {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  height: calc(100% - 0.7rem);
+  border-radius: 12px;
+  background: var(--stepper-tile);
+  box-shadow: 0 2px 10px rgba(122, 20, 36, 0.10), inset 0 0 0 1px rgba(122, 20, 36, 0.08);
+  transition: transform 260ms var(--ss-ease), width 260ms var(--ss-ease);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rb-stepper-tab {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ss-muted);
+  min-block-size: 44px;
+  transition: color 160ms ease;
+}
+
+.rb-stepper-tab[aria-selected="true"] {
+  color: var(--ss-maroon);
+}
+
+.rb-stepper-tab:hover:not([aria-selected="true"]) {
+  color: var(--ss-ink);
+}
+
+.rb-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(122, 20, 36, 0.09);
+  color: var(--ss-maroon);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-stepper-tab[aria-selected="true"] .rb-step-num {
+  background: var(--ss-crimson);
+  color: #ffffff;
+}
+
+.rb-step-meta {
+  min-width: 0;
+}
+
+.rb-step-phase {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.rb-step-name {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rb-stepper-panel {
+  margin-top: 1rem;
+  background: #fffafa;
+  border: 1px solid var(--ss-line);
+  border-radius: 16px;
+  padding: clamp(0.95rem, 2vw, 1.35rem);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr auto;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.rb-stepper-panel[hidden] {
+  display: none;
+}
+
+.rb-phase-block h3 {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ss-ink);
+  margin: 0 0 0.3rem;
+}
+
+.rb-phase-block p {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ss-muted);
+  margin: 0;
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.rb-ai-chip {
+  background: #ffffff;
+  border: 1px solid var(--ss-line);
+  border-radius: 14px;
+  padding: 0.75rem 0.95rem;
+}
+
+.rb-ai-chip small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ss-maroon);
+  margin-bottom: 0.2rem;
+}
+
+.rb-ai-chip span {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ss-ink);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .rb-stepper-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rb-stepper-glider {
+    display: none;
+  }
+  .rb-stepper-tab[aria-selected="true"] {
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(122, 20, 36, 0.10);
+  }
+  .rb-stepper-panel {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+}
+
+/* ---------- 3. React Bits VoicePill Equalizer ---------- */
+.rb-voice-bars {
+  display: none;
+  align-items: center;
+  gap: 2.5px;
+  height: 14px;
+}
+
+[aria-pressed="true"] .rb-voice-bars {
+  display: inline-flex;
+}
+
+[aria-pressed="true"] .rb-voice-icon {
+  display: none;
+}
+
+.rb-voice-bars i {
+  display: block;
+  width: 2.5px;
+  height: 6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rb-voice-bars i:nth-child(1) { animation: rbWave 0.65s ease-in-out infinite alternate; }
+  .rb-voice-bars i:nth-child(2) { animation: rbWave 0.50s 0.15s ease-in-out infinite alternate; }
+  .rb-voice-bars i:nth-child(3) { animation: rbWave 0.70s 0.28s ease-in-out infinite alternate; }
+}
+
+@keyframes rbWave {
+  from { height: 4px; opacity: 0.65; }
+  to { height: 14px; opacity: 1; }
+}
+
+/* ---------- 4. React Bits BlurText Calm Reveal ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rb-blur-enter {
+    animation: rbBlurIn 280ms var(--ss-ease) both;
+  }
+  @keyframes rbBlurIn {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ---------- 5. React Bits ClickSpark Overlay Canvas ---------- */
+.rb-spark-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9998;
+}

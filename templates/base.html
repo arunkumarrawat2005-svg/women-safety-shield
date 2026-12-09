@@ -21,7 +21,8 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
-  <link href="{% static 'css/main.css' %}?v=5.2" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}?v=5.3" rel="stylesheet">
+  <link href="{% static 'css/reactbits-safety.css' %}?v=1.0" rel="stylesheet">
 
   <!-- Core Mapping Libraries (Loaded early in head so maps render with zero downtime) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -362,6 +363,7 @@ function triggerMobileSosNav(e) {
 <!-- Scripts -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/reactbits-effects.js' %}?v=1.0"></script>
 {% if user.is_authenticated %}
 <!-- Citizen Rescue Live Emergency Alert Modal -->
 <div class="modal fade" id="citizenRescueModal" tabindex="-1" aria-labelledby="citizenRescueModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">

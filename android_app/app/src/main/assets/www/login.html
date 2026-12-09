@@ -22,6 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="vendor/leaflet.min.css" rel="stylesheet">
   <link href="static/css/main.css?v=5.2" rel="stylesheet">
+  <link href="static/css/reactbits-safety.css?v=1.0" rel="stylesheet">
 
   <!-- Core Mapping Libraries (Loaded early in head so maps render with zero downtime) -->
   <script src="vendor/leaflet.min.js"></script>
@@ -50,10 +51,10 @@
   }
   .auth-card {
     background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 2.8rem 2.4rem;
-    box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(1.5rem, 3vw, 2.6rem);
+    box-shadow: 0 12px 32px -6px rgba(122, 20, 36, 0.10);
     width: 100%;
     max-width: 440px;
   }
@@ -262,58 +263,58 @@
         
         <!-- Left Column: Platform Features & Capabilities Showcase -->
         <div class="col-lg-6 col-xl-6 d-flex flex-column">
-            <div class="p-4 p-md-5 rounded-3 shadow-sm d-flex flex-column justify-content-between h-100" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff;">
+            <div class="ss-hero-maroon p-4 p-md-5 rounded-4 shadow-sm d-flex flex-column justify-content-between h-100">
                 <div>
-                    <span class="badge rounded-2 bg-danger px-3 py-1 fw-bold text-uppercase mb-3" style="font-size:0.75rem; letter-spacing:0.05em;">
-                        <i class="bi bi-shield-lock-fill me-1"></i>Safety Shield Ecosystem
+                    <span class="badge rounded-pill bg-danger px-3 py-1 fw-bold text-uppercase mb-3" style="font-size:0.75rem; letter-spacing:0.05em;">
+                        <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>Safety Shield Ecosystem
                     </span>
-                    <h2 class="fw-bold mb-2 text-white" style="color: #ffffff !important; font-family:'Plus Jakarta Sans',sans-serif; letter-spacing:-0.02em;">
+                    <h1 class="h2 fw-bold mb-2 text-white rb-blur-enter" style="color: #ffffff !important; font-family:'Plus Jakarta Sans',sans-serif; letter-spacing:-0.02em;">
                         Your Safety. Your People. Your Connection.
-                    </h2>
-                    <p class="text-white-50 small mb-4" style="line-height:1.6;">
+                    </h1>
+                    <p class="small mb-4" style="color:rgba(255,255,255,0.82); line-height:1.6;">
                         Sign in to monitor live emergency response routes, configure trusted circles, and coordinate with verified community guardians.
                     </p>
 
-                    <!-- 4 Feature Cards -->
+                    <!-- Feature Cards -->
                     <div class="d-flex flex-column gap-3 mb-4">
                         
-                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+                        <div class="p-3 rounded-3" data-rb-spotlight style="background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); --rb-spot-color: rgba(255,255,255,0.12); --rb-spot-rim: rgba(255,255,255,0.35);">
                             <div class="d-flex align-items-start gap-3">
                                 <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center p-2" style="width:40px;height:40px;flex-shrink:0;">
-                                    <i class="bi bi-broadcast fs-5 text-danger"></i>
+                                    <i class="bi bi-broadcast fs-5 text-danger" aria-hidden="true"></i>
                                 </div>
                                 <div>
-                                    <strong class="d-block text-white" style="font-size:0.95rem;">One-Tap Emergency SOS</strong>
-                                    <small class="text-white-50" style="font-size:0.82rem; line-height:1.4; display:block;">
-                                        Instant multi-channel dispatch, live coordinates, audible siren, and parallel emergency contacts notification.
+                                    <strong class="d-block text-white" style="font-size:0.95rem;">One-Tap Emergency SOS &amp; System 1 AI</strong>
+                                    <small style="color:rgba(255,255,255,0.8); font-size:0.82rem; line-height:1.45; display:block;">
+                                        Instant multi-department routing across Police 112, Ambulance 108, trusted contacts, and safe havens.
                                     </small>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+                        <div class="p-3 rounded-3" data-rb-spotlight style="background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); --rb-spot-color: rgba(255,255,255,0.12); --rb-spot-rim: rgba(255,255,255,0.35);">
                             <div class="d-flex align-items-start gap-3">
                                 <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center p-2" style="width:40px;height:40px;flex-shrink:0;">
-                                    <i class="bi bi-geo-alt-fill fs-5 text-success"></i>
+                                    <i class="bi bi-geo-alt-fill fs-5 text-success" aria-hidden="true"></i>
                                 </div>
                                 <div>
-                                    <strong class="d-block text-white" style="font-size:0.95rem;">3 KM Safety Radar &amp; Havens</strong>
-                                    <small class="text-white-50" style="font-size:0.82rem; line-height:1.4; display:block;">
-                                        Live radar visualization of verified citizen helpers, institutional safe havens, and police PCR beats.
+                                    <strong class="d-block text-white" style="font-size:0.95rem;">3 km Risk-Disclosed Radar &amp; Havens</strong>
+                                    <small style="color:rgba(255,255,255,0.8); font-size:0.82rem; line-height:1.45; display:block;">
+                                        Live radar of verified neighbors who receive honest hazard context before stepping in to help.
                                     </small>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+                        <div class="p-3 rounded-3" data-rb-spotlight style="background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); --rb-spot-color: rgba(255,255,255,0.12); --rb-spot-rim: rgba(255,255,255,0.35);">
                             <div class="d-flex align-items-start gap-3">
                                 <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center p-2" style="width:40px;height:40px;flex-shrink:0;">
-                                    <i class="bi bi-signpost-split-fill fs-5 text-primary"></i>
+                                    <i class="bi bi-signpost-split-fill fs-5 text-primary" aria-hidden="true"></i>
                                 </div>
                                 <div>
-                                    <strong class="d-block text-white" style="font-size:0.95rem;">AI Safe Routes &amp; Journey Mode</strong>
-                                    <small class="text-white-50" style="font-size:0.82rem; line-height:1.4; display:block;">
-                                        Intelligent routing through well-lit streets and high-activity zones with live escort tracking.
+                                    <strong class="d-block text-white" style="font-size:0.95rem;">AI Safe Routes &amp; System 2 Co-Pilot</strong>
+                                    <small style="color:rgba(255,255,255,0.8); font-size:0.82rem; line-height:1.45; display:block;">
+                                        Safer well-lit corridor comparison before travel, plus neutral police handoff reporting after SOS.
                                     </small>
                                 </div>
                             </div>
@@ -353,7 +354,7 @@
                 </div>
 
                 <form method="post" autocomplete="on">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="Szkx7PJPbiDL0RoHgtsQrTKI7X6wOc2gJnTi2CdOc8ByZSNFZ8oBaq1wBqLk8gaZ">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="iItZ99gwYnb11EnWQPb6hdY9gezQnHmWJ3wrgF9lDqTsnbeyDfg3HEiqXxG0jVI2">
                     <div class="mb-3">
                         <label class="form-label fw-semibold small text-muted">USERNAME</label>
                         <div class="input-group">
@@ -765,6 +766,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- Scripts -->
 <script src="vendor/bootstrap.bundle.min.js"></script>
 <script src="static/js/main.js"></script>
+<script src="static/js/reactbits-effects.js?v=1.0"></script>
 
 
 </body>

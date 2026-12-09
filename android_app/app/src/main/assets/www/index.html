@@ -22,6 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="vendor/leaflet.min.css" rel="stylesheet">
   <link href="static/css/main.css?v=5.2" rel="stylesheet">
+  <link href="static/css/reactbits-safety.css?v=1.0" rel="stylesheet">
 
   <!-- Core Mapping Libraries (Loaded early in head so maps render with zero downtime) -->
   <script src="vendor/leaflet.min.js"></script>
@@ -721,16 +722,57 @@ body {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 5px 10px;
-  font-size: .72rem;
+  padding: 6px 12px;
+  min-block-size: 36px;
+  font-size: .78rem;
   font-weight: 700;
   color: #5b484c;
   cursor: pointer;
   font-family: inherit;
-  transition: .14s;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
 }
 .ctx-chip:hover { border-color: var(--maroon); color: var(--maroon); background: var(--tint); }
 .ctx-chip[aria-pressed="true"] { background: var(--maroon); color: #fff; border-color: var(--maroon); }
+.ctx-trust-note {
+  margin-top: 8px;
+  font-size: .74rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hero-escape {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hero-escape-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  min-block-size: 44px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #ebb8bf;
+  color: var(--accent-d);
+  font-size: .82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 10px rgba(176, 28, 48, 0.08);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.hero-escape-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.hero.sent .hero-escape { display: none; }
 .triage-pill {
   margin-top: 8px;
   background: #fff5f6;
@@ -754,10 +796,29 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .hero {
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+  gap: clamp(20px, 3vw, 38px);
+  padding: clamp(22px, 3vw, 38px);
   align-items: stretch;
   border: 1.5px solid #edd4d2;
   background: radial-gradient(600px 360px at 96% 4%, rgba(215,38,61,.11), transparent 62%),
               linear-gradient(135deg, #ffffff 0%, #fff8f7 58%, #fdf1f0 100%);
+}
+.hero .lead {
+  max-width: 52ch;
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.sync {
+  min-block-size: 38px;
+  padding: 8px 14px;
+}
+.sync:focus-visible, .cancel:focus-visible, .hero-escape-btn:focus-visible, .ctx-chip:focus-visible, .ctx-mic:focus-visible {
+  outline: 3px solid var(--maroon);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .ctx-chip, .ctx-mic, .sync { min-block-size: 44px; }
 }
 .hero-left {
   display: flex;
@@ -1096,8 +1157,8 @@ body {
         <span><span id="greet">Welcome</span>, <b id="uname">Citizen</b></span>
         <span class="role" id="urole">GUEST</span>
       </div>
-      <h1 id="h1">You're protected</h1>
-      <p class="lead" id="lead">If you ever feel unsafe, hold the SOS button for 3 seconds. System 1 AI routes Police 112, matched Organizations, Trusted Circle, and Informed Local Residents together.</p>
+      <h1 id="h1" class="rb-blur-enter">You're protected</h1>
+      <p class="lead" id="lead">Hold SOS for 3 seconds if unsafe, or speak briefly so System 1 routes Police 112, matched Safe Havens, Trusted Circle, and 3 km citizens in parallel.</p>
 
       <!-- Optional Voice / Quick Situation Intake (Never blocks Hold-3s SOS) -->
       <div class="ctx-box">
@@ -1108,7 +1169,9 @@ body {
         <div class="ctx-row">
           <input id="sosContext" type="text" placeholder="e.g., Someone following me, chest pain, fire, road crash..." autocomplete="off">
           <button type="button" class="ctx-mic" id="voiceBtn" aria-pressed="false" title="Speak emergency hands-free">
-            <i class="bi bi-mic-fill" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-mic-fill"/></svg></i> <span id="voiceTxt">Voice</span>
+            <i class="bi bi-mic-fill rb-voice-icon" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-mic-fill"/></svg></i>
+            <span class="rb-voice-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="voiceTxt">Voice</span>
           </button>
         </div>
         <div class="ctx-chips" role="group" aria-label="Quick incident type shortcuts">
@@ -1120,25 +1183,29 @@ body {
           <button type="button" class="ctx-chip" aria-pressed="false" data-route="Trusted Circle + Campus Safe Havens + Verified 3 km Escorts" data-msg="Stranded alone late at night, need safe public escort home">Night Escort</button>
         </div>
         <div class="ctx-preview" id="ctxPreview" hidden></div>
+        <div class="ctx-trust-note">
+          <span><i class="bi bi-shield-check"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-shield-check"/></svg></i> Never delays SOS &bull; Neutral, non-accusatory triage</span>
+          <span>5s accidental cancel window</span>
+        </div>
       </div>
 
       <div class="tiles">
-        <a class="tile" href="login.html" id="tAlerts">
+        <a class="tile" data-rb-spotlight href="login.html" id="tAlerts">
           <span class="ti c4"><i class="bi bi-exclamation-triangle-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-exclamation-triangle-fill"/></svg></i></span>
-          <div><b id="nAlerts">0</b><span class="l">Active alerts</span></div>
+          <div><b id="nAlerts" data-rb-countup="0">0</b><span class="l">Active alerts</span></div>
           <i class="bi bi-chevron-right go"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-chevron-right"/></svg></i>
         </a>
-        <a class="tile" href="login.html">
+        <a class="tile" data-rb-spotlight href="login.html">
           <span class="ti c2"><i class="bi bi-people-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-people-fill"/></svg></i></span>
-          <div><b>1</b><span class="l">Trusted contacts</span></div>
+          <div><b data-rb-countup="1">1</b><span class="l">Trusted contacts</span></div>
           <i class="bi bi-chevron-right go"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-chevron-right"/></svg></i>
         </a>
-        <a class="tile" href="guardians_list.html">
+        <a class="tile" data-rb-spotlight href="guardians_list.html">
           <span class="ti c3"><i class="bi bi-broadcast"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-broadcast"/></svg></i></span>
-          <div><b>3<small>km</small></b><span class="l">Resident radius</span></div>
+          <div><b><span data-rb-countup="3">3</span><small>km</small></b><span class="l">Resident radius</span></div>
           <i class="bi bi-chevron-right go"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-chevron-right"/></svg></i>
         </a>
-        <a class="tile" href="#helplines">
+        <a class="tile" data-rb-spotlight href="#helplines">
           <span class="ti c1"><i class="bi bi-shield-check"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-shield-check"/></svg></i></span>
           <div><b>24/7</b><span class="l">Police 112 + campus</span></div>
           <i class="bi bi-chevron-right go"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-chevron-right"/></svg></i>
@@ -1157,6 +1224,10 @@ body {
         </button>
       </div>
       <div class="nearby" id="nearby"></div>
+      <div class="hero-escape">
+        <a class="hero-escape-btn" href="tel:112" data-rb-magnet><i class="bi bi-telephone-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-telephone-fill"/></svg></i> Call 112 Direct</a>
+        <a class="hero-escape-btn" href="/emergency/sos/" style="color:var(--maroon);border-color:var(--line);" data-rb-magnet>Full SOS Console &rarr;</a>
+      </div>
       <div class="net-strip" aria-label="Connected response layers">
         <span class="net-pill p-red"><i class="dot"></i> Police 112</span>
         <span class="net-pill p-ok"><i class="dot"></i> 3 km Citizens</span>
@@ -1178,7 +1249,7 @@ body {
   </section>
 
   <section class="card prog" id="progCard">
-    <div class="pg"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42" pathLength="100"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="40 100"/></svg><b>40%</b></div>
+    <div class="pg"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42" pathLength="100"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="40 100"/></svg><b data-rb-countup="40" data-rb-suffix="%">40%</b></div>
     <div>
       <h3>Your protection is 40%. Add trusted contacts</h3>
       <p>Add trusted family/friends so SOS alerts reach your inner circle immediately alongside 112.</p>
@@ -1192,23 +1263,101 @@ body {
         
       </div>
     </div>
-    <a class="btn primary" href="login.html"><i class="bi bi-person-plus-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-person-plus-fill"/></svg></i> Add contact</a>
+    <a class="btn primary" data-rb-magnet href="login.html"><i class="bi bi-person-plus-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-person-plus-fill"/></svg></i> Add contact</a>
+  </section>
+
+  <!-- React Bits Chronology Stepper: End-to-End Human & AI Crisis Lifecycle -->
+  <section class="rb-stepper" id="chronologyStepper" data-rb-stepper style="margin-top:18px;" aria-label="Emergency response chronology">
+    <div class="rb-stepper-head">
+      <div>
+        <h2 class="rb-stepper-title">Emergency Chronology &amp; Human-AI Coordination</h2>
+        <p class="rb-stepper-sub">How people and AI coordinate calmly across every minute of an incident</p>
+      </div>
+      <span class="badge rose">4 Chronological Stages</span>
+    </div>
+    <div class="rb-stepper-track" role="tablist" aria-label="Safety chronology phases">
+      <div class="rb-stepper-glider" aria-hidden="true"></div>
+      <button type="button" class="rb-stepper-tab" role="tab" id="step-tab-0" aria-controls="step-panel-0" aria-selected="true">
+        <span class="rb-step-num">1</span>
+        <span class="rb-step-meta"><span class="rb-step-phase">T &minus; Before</span><span class="rb-step-name">Prepare &amp; Route</span></span>
+      </button>
+      <button type="button" class="rb-stepper-tab" role="tab" id="step-tab-1" aria-controls="step-panel-1" aria-selected="false">
+        <span class="rb-step-num">2</span>
+        <span class="rb-step-meta"><span class="rb-step-phase">T + 0–3s</span><span class="rb-step-name">Hold SOS / Speak</span></span>
+      </button>
+      <button type="button" class="rb-stepper-tab" role="tab" id="step-tab-2" aria-controls="step-panel-2" aria-selected="false">
+        <span class="rb-step-num">3</span>
+        <span class="rb-step-meta"><span class="rb-step-phase">T + Waiting</span><span class="rb-step-name">Safe Bystander Aid</span></span>
+      </button>
+      <button type="button" class="rb-stepper-tab" role="tab" id="step-tab-3" aria-controls="step-panel-3" aria-selected="false">
+        <span class="rb-step-num">4</span>
+        <span class="rb-step-meta"><span class="rb-step-phase">T + Closure</span><span class="rb-step-name">Consent &amp; Audit</span></span>
+      </button>
+    </div>
+
+    <div class="rb-stepper-panel" role="tabpanel" id="step-panel-0" aria-labelledby="step-tab-0">
+      <div class="rb-phase-block">
+        <h3>Reduce risk before stepping outside</h3>
+        <p>Compare lit public routes, add 2+ Trusted Circle contacts, and verify nearby campus Safe Havens and 3 km community citizens before you commute.</p>
+      </div>
+      <div class="rb-ai-chip">
+        <small>AI &amp; Readiness Role</small>
+        <span>Route Safety Scorer evaluates lighting, police proximity &amp; community hazard history without invasive background tracking.</span>
+      </div>
+      <a class="btn primary sm" data-rb-magnet href="safe_routes_compare.html">Compare Safe Routes &rarr;</a>
+    </div>
+
+    <div class="rb-stepper-panel" role="tabpanel" id="step-panel-1" aria-labelledby="step-tab-1" hidden>
+      <div class="rb-phase-block">
+        <h3>Forgiving Hold-3s + Optional Voice under Panic</h3>
+        <p>Tremor-resistant Hold-3s triggers with a 5-second accidental cancel buffer. Police 112 direct-call stays 1 tap away so help is never bottlenecked.</p>
+      </div>
+      <div class="rb-ai-chip">
+        <small>System 1 &bull; Jev (&lt; 500 ms)</small>
+        <span>Recognizes medical, fire, crash, stalking, domestic or threat keywords and dispatches specialized agencies &amp; Safe Havens together.</span>
+      </div>
+      <a class="btn primary sm" data-rb-magnet href="/emergency/sos/">Open Full SOS Console &rarr;</a>
+    </div>
+
+    <div class="rb-stepper-panel" role="tabpanel" id="step-panel-2" aria-labelledby="step-tab-2" hidden>
+      <div class="rb-phase-block">
+        <h3>Informed 3 km Citizens &amp; Calm Victim Steps</h3>
+        <p>Victims get scene-specific calm instructions. Nearby citizens see exact hazard tiers (e.g., Medical vs. Active Threat) and choose a safe role or safely decline.</p>
+      </div>
+      <div class="rb-ai-chip">
+        <small>System 2 &bull; Gemini 4 Co-Pilot</small>
+        <span>Prepares a strictly factual, non-accusatory Police Brief and flags silent or low-confidence alerts for human control-room verification.</span>
+      </div>
+      <a class="btn primary sm" data-rb-magnet href="guardians_list.html">View 3 km Citizens &rarr;</a>
+    </div>
+
+    <div class="rb-stepper-panel" role="tabpanel" id="step-panel-3" aria-labelledby="step-tab-3" hidden>
+      <div class="rb-phase-block">
+        <h3>Protected Privacy, Consent &amp; Legal Proof</h3>
+        <p>Victim and citizen phone numbers stay masked behind Voice Relay; mutual identity unmasking requires explicit consent, backed by SHA-256 incident timestamps.</p>
+      </div>
+      <div class="rb-ai-chip">
+        <small>Good Samaritan Protection</small>
+        <span>Preserves arrival telemetry, agency dispatch logs, and official Police Handoff Certificates for statutory accountability.</span>
+      </div>
+      <a class="btn primary sm" data-rb-magnet href="/api/incident-records/admin/records/">View Incident Records &rarr;</a>
+    </div>
   </section>
 
   
 
   <div class="sh"><h2>Explore Safety Shield</h2><span>Jump to any feature</span></div>
   <nav class="qa" aria-label="Features">
-    <a class="card q" href="safe_routes_compare.html"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c1"><i class="bi bi-signpost-split-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-signpost-split-fill"/></svg></i></span><div><b>Safe Routes</b><span class="d">Compare routes by safety score before you travel</span></div><span class="chipm">AI scores</span></a>
-    <a class="card q" href="/community/trusted-contacts/"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c2"><i class="bi bi-person-heart"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-person-heart"/></svg></i></span><div><b>Trusted Circle</b><span class="d">The people who are alerted first</span></div><span class="chipm">1 contacts</span></a>
-    <a class="card q" href="guardians_list.html"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c3"><i class="bi bi-people-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-people-fill"/></svg></i></span><div><b>Find Citizens</b><span class="d">Verified neighbors who can help nearby</span></div><span class="chipm">3 km radius</span></a>
-    <a class="card q" href="organization_list.html"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c4"><i class="bi bi-building-fill-check"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-building-fill-check"/></svg></i></span><div><b>Organizations</b><span class="d">Campuses, hospitals and safe havens</span></div><span class="chipm">24/7 safe havens</span></a>
-    <a class="card q" href="/api/incident-records/admin/records/"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c5"><i class="bi bi-journal-text"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-journal-text"/></svg></i></span><div><b>Incident Records</b><span class="d">Audit logs of past alerts</span></div><span class="chipm">Audit logs</span></a>
+    <a class="card q" data-rb-spotlight href="safe_routes_compare.html"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c1"><i class="bi bi-signpost-split-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-signpost-split-fill"/></svg></i></span><div><b>Safe Routes</b><span class="d">Compare routes by safety score before you travel</span></div><span class="chipm">AI scores</span></a>
+    <a class="card q" data-rb-spotlight href="/community/trusted-contacts/"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c2"><i class="bi bi-person-heart"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-person-heart"/></svg></i></span><div><b>Trusted Circle</b><span class="d">The people who are alerted first</span></div><span class="chipm">1 contacts</span></a>
+    <a class="card q" data-rb-spotlight href="guardians_list.html"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c3"><i class="bi bi-people-fill"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-people-fill"/></svg></i></span><div><b>Find Citizens</b><span class="d">Verified neighbors who can help nearby</span></div><span class="chipm">3 km radius</span></a>
+    <a class="card q" data-rb-spotlight href="organization_list.html"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c4"><i class="bi bi-building-fill-check"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-building-fill-check"/></svg></i></span><div><b>Organizations</b><span class="d">Campuses, hospitals and safe havens</span></div><span class="chipm">24/7 safe havens</span></a>
+    <a class="card q" data-rb-spotlight href="/api/incident-records/admin/records/"><i class="bi bi-arrow-up-right arr"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i><span class="qi c5"><i class="bi bi-journal-text"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#bi-journal-text"/></svg></i></span><div><b>Incident Records</b><span class="d">Audit logs of past alerts</span></div><span class="chipm">Audit logs</span></a>
   </nav>
 
   <div class="sh"><h2>How Safety Shield routes help</h2><span>Dual-process AI protection</span></div>
   <section class="arch-grid" aria-label="Safety Shield dual-process architecture">
-    <article class="arch-card">
+    <article class="arch-card" data-rb-spotlight>
       <div class="arch-top">
         <span class="arch-tag s1">System 1 &bull; Jev Fast Triage</span>
         <span class="arch-lat">&lt; 500 ms</span>
@@ -1216,7 +1365,7 @@ body {
       <h3>Instant Voice &amp; Pattern Dispatch</h3>
       <p>Recognizes emergencies from text, voice, or one-tap triggers and routes Police (112), Ambulance (108), Fire (101), or Campus Security in parallel without blocking your SOS.</p>
     </article>
-    <article class="arch-card">
+    <article class="arch-card" data-rb-spotlight>
       <div class="arch-top">
         <span class="arch-tag res">3 km Informed Gate</span>
         <span class="arch-lat">Zero-Surprise</span>
@@ -1224,7 +1373,7 @@ body {
       <h3>Risk-Disclosed Citizen Responders</h3>
       <p>Verified nearby residents receive the exact hazard badge (fire, assault, medical, accident) and choose whether to step in safely, stay indoors, or call specialist help.</p>
     </article>
-    <article class="arch-card">
+    <article class="arch-card" data-rb-spotlight>
       <div class="arch-top">
         <span class="arch-tag s2">System 2 &bull; Live Co-Pilot</span>
         <span class="arch-lat">Verified</span>
@@ -1635,6 +1784,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- Scripts -->
 <script src="vendor/bootstrap.bundle.min.js"></script>
 <script src="static/js/main.js"></script>
+<script src="static/js/reactbits-effects.js?v=1.0"></script>
 
 
 <script>
@@ -1734,6 +1884,7 @@ document.addEventListener('DOMContentLoaded', function() {
         lastSync = Date.now();
         tickSynced();
         b.classList.remove('spin');
+        if (window.SafetyReactBits && window.SafetyReactBits.spark) window.SafetyReactBits.spark(b, '#1b7e53');
         toast('Location updated');
       };
       if (!navigator.geolocation) return setTimeout(() => done(...coords), 700);
@@ -1747,12 +1898,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // ---- search / jump (press / to focus) ----
   const PAGES = [
+    ['Emergency SOS Console', 'broadcast', 'c4', 'Full dispatch radar', "/emergency/sos/"],
     ['Safe Routes', 'signpost-split-fill', 'c1', 'Compare route safety', "/safe-routes/compare/"],
     ['Trusted Circle', 'person-heart', 'c2', 'Manage contacts', "/community/trusted-contacts/"],
     ['Add trusted contact', 'person-plus-fill', 'c2', 'Trusted Circle', "/community/trusted-contacts/"],
     ['Find Citizens', 'people-fill', 'c3', 'Verified neighbors', "/local-residents/list/"],
     ['Organizations', 'building-fill-check', 'c4', 'Safe havens', "/organizations/"],
     ['Incident Records', 'journal-text', 'c5', 'Audit logs', "/api/incident-records/admin/records/"],
+    ['How It Works', 'shield-check', 'c2', 'Human & AI safety guide', "/how-it-works/"],
+    ['Download Android App', 'phone-fill', 'c4', 'Safety Shield APK v4.0', "/download/apk/"],
     ['Emergency helplines', 'telephone-fill', 'c4', '112, 1091, 1090, 181', '#helplines']
   ].concat(isAdmin ? [['Admin command', 'shield-lock-fill', 'c5', 'Admin only', "/admin-panel/"]] : []);
 
@@ -1974,6 +2128,8 @@ document.addEventListener('DOMContentLoaded', function() {
     if ($('statusT')) $('statusT').textContent = 'SOS active';
     if ($('nAlerts')) $('nAlerts').textContent = '1';
     if ($('tAlerts')) $('tAlerts').classList.add('alert');
+    const stp = $('chronologyStepper');
+    if (stp && stp.__activatePhase) stp.__activatePhase(1, false);
     document.querySelectorAll('.nr').forEach((r, i) => setTimeout(() => r.classList.add('done'), 500 + i * 700));
 
     startedAt = Date.now();
@@ -2046,6 +2202,11 @@ document.addEventListener('DOMContentLoaded', function() {
       document.querySelectorAll('.ctx-chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
       document.querySelectorAll('.nr').forEach(r => r.classList.remove('done'));
       if ($('cap')) $('cap').innerHTML = HINT;
+      const stp = $('chronologyStepper');
+      if (stp && stp.__activatePhase) stp.__activatePhase(0, false);
+      if ($('cancel') && window.SafetyReactBits && window.SafetyReactBits.spark) {
+        window.SafetyReactBits.spark($('cancel'), '#1b7e53');
+      }
       toast('Alert cancelled. Glad you are safe.');
 
       if (window.currentEmergencyId) {
